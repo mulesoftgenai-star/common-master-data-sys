@@ -1,0 +1,17 @@
+{
+    "configs": [],
+    "redeploymentEnabled": true,
+    "name": "common-master-data-sys",
+    "classLoaderModelLoaderDescriptor": {
+        "attributes": {"exportedResources": []},
+        "id": "mule"
+    },
+    "minMuleVersion": "4.9.13",
+    "bundleDescriptorLoader": {
+        "attributes": {},
+        "id": "mule"
+    },
+    "javaSpecificationVersions": ["17"],
+    "requiredEntitlements": [],
+    "secureProperties": []
+}

@@ -1,0 +1,221 @@
+#%RAML 1.0 Library
+
+usage: Data types for Material Classification (MATCLF) IDoc processing
+
+types:
+  MatclfRequest:
+    type: object
+    description: Material Classification IDoc request structure
+    properties:
+      header:
+        type: IdocHeader
+        description: IDoc header information
+      controlRecord:
+        type: MatclfControlRecord
+        description: Material classification control record
+      segments:
+        type: array
+        items: MatclfSegment
+        description: Material classification data segments
+        minItems: 1
+        maxItems: 1000
+        
+  MatclfResponse:
+    type: object
+    description: Material Classification IDoc response structure
+    properties:
+      status:
+        type: string
+        enum: [SUCCESS, WARNING, CREATED]
+        description: Processing status
+      message:
+        type: string
+        description: Human-readable processing result
+        example: "Material classification processed successfully"
+      correlationId:
+        type: string
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: Unique identifier for request correlation
+        example: "req-20240115-103045-abc123"
+      timestamp:
+        type: datetime
+        description: Processing completion timestamp
+        example: "2024-01-15T10:30:45.123Z"
+      processedRecords:
+        type: integer
+        description: Number of records processed
+        example: 5
+      data?:
+        type: MatclfProcessingResult
+        description: Optional detailed processing results
+
+  IdocHeader:
+    type: object
+    description: Standard IDoc header structure
+    properties:
+      idocNumber:
+        type: string
+        pattern: ^[0-9]{16}$
+        description: 16-digit IDoc number
+        example: "0000000001234567"
+      messageType:
+        type: string
+        pattern: ^[A-Z]{6}$
+        description: SAP message type
+        example: "MATCLF"
+      senderPort:
+        type: string
+        description: Sender port identifier
+        example: "SAPCLNT100"
+      receiverPort:
+        type: string
+        description: Receiver port identifier
+        example: "MULESOFT_SYS"
+      createdDate:
+        type: date-only
+        description: IDoc creation date
+        example: "2024-01-15"
+      createdTime:
+        type: time-only
+        description: IDoc creation time
+        example: "10:30:45"
+        
+  MatclfControlRecord:
+    type: object
+    description: MATCLF IDoc control record
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1MATCLF"]
+        description: Segment type identifier
+      changeIndicator:
+        type: string
+        enum: ["I", "U", "D"]
+        description: Change indicator (Insert, Update, Delete)
+        example: "I"
+      keyFields:
+        type: MatclfKeyFields
+        description: Key fields for material classification
+        
+  MatclfKeyFields:
+    type: object
+    description: Key fields for material classification
+    properties:
+      materialNumber:
+        type: string
+        pattern: ^[A-Z0-9]{1,18}$
+        description: Material number
+        example: "MAT000001234567"
+      classType:
+        type: string
+        pattern: ^[0-9]{3}$
+        description: Classification type
+        example: "001"
+      className:
+        type: string
+        pattern: ^[A-Z0-9_]{1,18}$
+        description: Classification name
+        example: "MATERIAL_CLASS_01"
+        
+  MatclfSegment:
+    type: object
+    description: Material classification data segment
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1MATCLF", "E1MATCLF_CHAR", "E1MATCLF_VAL"]
+        description: Segment type
+      segmentData:
+        type: MatclfSegmentData
+        description: Segment-specific data
+        
+  MatclfSegmentData:
+    type: object
+    description: Material classification segment data
+    properties:
+      materialNumber:
+        type: string
+        pattern: ^[A-Z0-9]{1,18}$
+        description: Material number
+        example: "MAT000001234567"
+      classType:
+        type: string
+        pattern: ^[0-9]{3}$
+        description: Classification type
+        example: "001"
+      className:
+        type: string
+        pattern: ^[A-Z0-9_]{1,18}$
+        description: Classification name
+        example: "MATERIAL_CLASS_01"
+      validFrom:
+        type: date-only
+        description: Valid from date
+        example: "2024-01-01"
+      validTo:
+        type: date-only
+        description: Valid to date
+        example: "2024-12-31"
+      status:
+        type: string
+        enum: ["A", "I"]
+        description: Status (Active, Inactive)
+        example: "A"
+      characteristics?:
+        type: array
+        items: MatclfCharacteristic
+        description: Optional classification characteristics
+        
+  MatclfCharacteristic:
+    type: object
+    description: Material classification characteristic
+    properties:
+      characteristicName:
+        type: string
+        pattern: ^[A-Z0-9_]{1,30}$
+        description: Characteristic name
+        example: "COLOR"
+      characteristicValue:
+        type: string
+        description: Characteristic value
+        example: "BLUE"
+      unit?:
+        type: string
+        pattern: ^[A-Z]{1,3}$
+        description: Optional unit of measure
+        example: "MM"
+        
+  MatclfProcessingResult:
+    type: object
+    description: Detailed MATCLF processing results
+    properties:
+      successfulRecords:
+        type: array
+        items: string
+        description: List of successfully processed material numbers
+        example: ["MAT000001234567", "MAT000001234568"]
+      failedRecords:
+        type: array
+        items: MatclfFailedRecord
+        description: List of failed records with error details
+      warnings?:
+        type: array
+        items: string
+        description: Optional processing warnings
+        
+  MatclfFailedRecord:
+    type: object
+    description: Failed material classification record
+    properties:
+      materialNumber:
+        type: string
+        description: Material number that failed processing
+        example: "MAT000001234569"
+      error:
+        type: string
+        description: Error description
+        example: "Invalid classification type"
+      errorCode?:
+        type: string
+        description: Optional error code
+        example: "MATCLF_001"

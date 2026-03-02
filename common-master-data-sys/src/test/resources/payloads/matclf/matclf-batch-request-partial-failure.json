@@ -1,0 +1,34 @@
+{
+  "messageType": "MATCLF",
+  "correlationId": "matclf-partial-failure-test-001",
+  "clientId": "MUNIT-TEST-CLIENT",
+  "timestamp": "2026-03-02T12:40:00Z",
+  "segments": [
+    {
+      "materialNumber": "MAT001",
+      "classType": "001",
+      "className": "Chemical Properties",
+      "characteristics": [
+        {"name": "PH_LEVEL", "value": "7.2", "unit": "pH"},
+        {"name": "VISCOSITY", "value": "150", "unit": "cP"}
+      ]
+    },
+    {
+      "materialNumber": "MAT_FAIL_HTTP",
+      "classType": "999",
+      "className": "Test Failure Case",
+      "characteristics": [
+        {"name": "TEST_CASE", "value": "HTTP_FAILURE", "unit": ""}
+      ]
+    },
+    {
+      "materialNumber": "MAT003",
+      "classType": "003",
+      "className": "Quality Control",
+      "characteristics": [
+        {"name": "PURITY", "value": "99.5", "unit": "%"},
+        {"name": "SHELF_LIFE", "value": "24", "unit": "months"}
+      ]
+    }
+  ]
+}

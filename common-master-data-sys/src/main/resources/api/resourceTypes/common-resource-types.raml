@@ -1,0 +1,187 @@
+#%RAML 1.0 Library
+
+usage: Common resource types for the Master Data System API
+
+resourceTypes:
+  IdocResource:
+    description: Common resource type for SAP IDoc processing endpoints
+    usage: Apply to all IDoc processing endpoints to ensure consistent behavior
+    post:
+      description: Process <<resourcePathName | !singularize | !uppercamelcase>> IDoc data
+      headers:
+        Content-Type:
+          enum: [application/json]
+          required: true
+          description: Must be application/json for IDoc processing
+        Accept:
+          enum: [application/json]
+          required: false
+          default: application/json
+          description: Response format preference
+      responses:
+        200:
+          description: IDoc processed successfully
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+              example: "req-20240115-103045-abc123"
+            x-processing-time:
+              type: integer
+              description: Processing time in milliseconds
+              example: 250
+          body:
+            application/json:
+              properties:
+                status:
+                  type: string
+                  enum: [SUCCESS, WARNING]
+                  description: Processing status
+                message:
+                  type: string
+                  description: Human-readable processing result
+                correlationId:
+                  type: string
+                  description: Unique identifier for this processing request
+                timestamp:
+                  type: datetime
+                  description: Processing completion timestamp
+                data?:
+                  type: object
+                  description: Optional response data
+        201:
+          description: IDoc created successfully
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+              example: "req-20240115-103045-abc123"
+            x-processing-time:
+              type: integer
+              description: Processing time in milliseconds
+              example: 180
+            Location:
+              type: string
+              description: URI of the created resource
+              example: "/master-data/v1.0/matclf/12345"
+          body:
+            application/json:
+              properties:
+                status:
+                  type: string
+                  enum: [CREATED]
+                  description: Creation status
+                message:
+                  type: string
+                  description: Human-readable creation result
+                correlationId:
+                  type: string
+                  description: Unique identifier for this creation request
+                timestamp:
+                  type: datetime
+                  description: Creation completion timestamp
+                resourceId:
+                  type: string
+                  description: Identifier of the created resource
+                data?:
+                  type: object
+                  description: Optional response data
+        400:
+          description: Bad request - Invalid IDoc data or malformed request
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+          body:
+            application/json:
+              properties:
+                error:
+                  type: string
+                  description: Error type identifier
+                message:
+                  type: string
+                  description: Human-readable error description
+                correlationId:
+                  type: string
+                  description: Unique identifier for this request
+                timestamp:
+                  type: datetime
+                  description: Error occurrence timestamp
+                details?:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      field:
+                        type: string
+                        description: Field name causing the error
+                      message:
+                        type: string
+                        description: Field-specific error message
+                  description: Optional detailed validation errors
+        401:
+          description: Unauthorized - Invalid or missing authentication
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+          body:
+            application/json:
+              properties:
+                error:
+                  type: string
+                  description: Error type identifier
+                message:
+                  type: string
+                  description: Human-readable error description
+                correlationId:
+                  type: string
+                  description: Unique identifier for this request
+                timestamp:
+                  type: datetime
+                  description: Error occurrence timestamp
+        404:
+          description: Resource not found
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+          body:
+            application/json:
+              properties:
+                error:
+                  type: string
+                  description: Error type identifier
+                message:
+                  type: string
+                  description: Human-readable error description
+                correlationId:
+                  type: string
+                  description: Unique identifier for this request
+                timestamp:
+                  type: datetime
+                  description: Error occurrence timestamp
+        500:
+          description: Internal server error - Unexpected system failure
+          headers:
+            x-correlation-id:
+              type: string
+              description: Correlation ID for request tracing
+          body:
+            application/json:
+              properties:
+                error:
+                  type: string
+                  description: Error type identifier
+                message:
+                  type: string
+                  description: Human-readable error description
+                correlationId:
+                  type: string
+                  description: Unique identifier for this request
+                timestamp:
+                  type: datetime
+                  description: Error occurrence timestamp
+                incidentId?:
+                  type: string
+                  description: Optional incident identifier for support

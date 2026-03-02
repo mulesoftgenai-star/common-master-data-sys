@@ -1,0 +1,18 @@
+{
+  "status": "SUCCESS",
+  "message": "Material segment processed successfully",
+  "timestamp": "2026-03-02T12:40:30Z",
+  "data": {
+    "materialNumber": "MAT001",
+    "processedAt": "2026-03-02T12:40:30Z",
+    "validationStatus": "PASSED",
+    "characteristics": {
+      "validated": true,
+      "count": 2
+    }
+  },
+  "processing": {
+    "duration": "250ms",
+    "server": "batch-processor-01"
+  }
+}

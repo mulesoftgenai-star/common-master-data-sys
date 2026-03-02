@@ -1,0 +1,15 @@
+{
+  "status": "ERROR",
+  "message": "Internal server error during material processing",
+  "timestamp": "2026-03-02T12:40:30Z",
+  "error": {
+    "code": "PROCESSING_FAILED",
+    "description": "Unable to validate material characteristics",
+    "details": "Database connection timeout"
+  },
+  "data": {
+    "materialNumber": "MAT_FAIL_HTTP",
+    "processedAt": "2026-03-02T12:40:30Z",
+    "validationStatus": "FAILED"
+  }
+}

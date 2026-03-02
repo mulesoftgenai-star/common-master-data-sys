@@ -1,0 +1,59 @@
+{
+  "messageType": "MATCLF",
+  "correlationId": "matclf-success-test-001",
+  "clientId": "MUNIT-TEST-CLIENT",
+  "timestamp": "2026-03-02T12:40:00Z",
+  "segments": [
+    {
+      "materialNumber": "MAT001",
+      "classType": "001",
+      "className": "Chemical Properties",
+      "characteristics": [
+        {
+          "name": "PH_LEVEL",
+          "value": "7.2",
+          "unit": "pH"
+        },
+        {
+          "name": "VISCOSITY",
+          "value": "150",
+          "unit": "cP"
+        }
+      ]
+    },
+    {
+      "materialNumber": "MAT002",
+      "classType": "002",
+      "className": "Physical Properties",
+      "characteristics": [
+        {
+          "name": "DENSITY",
+          "value": "1.25",
+          "unit": "g/cm3"
+        },
+        {
+          "name": "MELTING_POINT",
+          "value": "85",
+          "unit": "°C"
+        }
+      ]
+    },
+    {
+      "materialNumber": "MAT003",
+      "classType": "003",
+      "className": "Quality Control",
+      "characteristics": [
+        {
+          "name": "PURITY",
+          "value": "99.5",
+          "unit": "%"
+        },
+        {
+          "name": "SHELF_LIFE",
+          "value": "24",
+          "unit": "months"
+        }
+      ]
+    }
+  ]
+}

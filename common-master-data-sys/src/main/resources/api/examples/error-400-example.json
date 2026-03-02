@@ -1,0 +1,20 @@
+{
+  "error": "ValidationError",
+  "message": "Invalid IDoc data provided",
+  "correlationId": "req-20240115-103045-abc123",
+  "timestamp": "2024-01-15T10:30:45.123Z",
+  "details": [
+    {
+      "field": "header.messageType",
+      "message": "Message type must be one of: MATCLF, CLFMAS, BOMMAT, ADRMAS",
+      "code": "INVALID_MESSAGE_TYPE",
+      "value": "INVALID"
+    },
+    {
+      "field": "segments[0].segmentData.materialNumber",
+      "message": "Material number must be 18 characters or less",
+      "code": "FIELD_LENGTH_INVALID",
+      "value": "MAT0000012345678901234"
+    }
+  ]
+}

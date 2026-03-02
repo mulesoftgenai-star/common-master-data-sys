@@ -1,0 +1,44 @@
+# Production Environment Configuration
+
+http:
+  listener:
+    host: "0.0.0.0"
+    port: "8081"
+
+# Anypoint MQ Configuration - PROD
+anypoint:
+  mq:
+    url: "https://mq-us-east-1.anypoint.mulesoft.com/api/v1"
+    clientId: "${secure::amq.client.id.prod}"
+    clientSecret: "${secure::amq.client.secret.prod}"
+    
+# Queue Names - PROD Environment
+queue:
+  names:
+    matclf:
+      primary: "common-master-data-sys-matclf-amq-prod"
+      dlq: "common-master-data-sys-matclf-dlq-prod"
+    clfmas:
+      primary: "common-master-data-sys-clfmas-amq-prod"
+      dlq: "common-master-data-sys-clfmas-dlq-prod"
+    bommat:
+      primary: "common-master-data-sys-bommat-amq-prod"
+      dlq: "common-master-data-sys-bommat-dlq-prod"
+    adrmas:
+      primary: "common-master-data-sys-adrmas-amq-prod"
+      dlq: "common-master-data-sys-adrmas-dlq-prod"
+
+# Target System - PROD
+target:
+  system:
+    baseUri: "https://postman-echo.com"
+
+# Logging - PROD
+logging:
+  level: "ERROR"
+
+# Scheduler Configuration - PROD
+scheduler:
+  dlq:
+    frequency: "1800000" # 30 minutes
+    startDelay: "300000" # 5 minutes

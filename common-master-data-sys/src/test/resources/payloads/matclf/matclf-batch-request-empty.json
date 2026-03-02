@@ -1,0 +1,7 @@
+{
+  "messageType": "MATCLF",
+  "correlationId": "matclf-empty-test-001",
+  "clientId": "MUNIT-TEST-CLIENT",
+  "timestamp": "2026-03-02T12:40:00Z",
+  "segments": []
+}

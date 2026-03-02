@@ -1,0 +1,260 @@
+#%RAML 1.0 Library
+
+usage: Data types for Bill of Material (BOMMAT) IDoc processing
+
+uses:
+  MatclfDataTypes: matclf-data-types.raml
+
+types:
+  BommatRequest:
+    type: object
+    description: Bill of Material IDoc request structure
+    properties:
+      header:
+        type: MatclfDataTypes.IdocHeader
+        description: IDoc header information
+      controlRecord:
+        type: BommatControlRecord
+        description: Bill of material control record
+      segments:
+        type: array
+        items: BommatSegment
+        description: Bill of material data segments
+        minItems: 1
+        maxItems: 5000
+        
+  BommatResponse:
+    type: object
+    description: Bill of Material IDoc response structure
+    properties:
+      status:
+        type: string
+        enum: [SUCCESS, WARNING, CREATED]
+        description: Processing status
+      message:
+        type: string
+        description: Human-readable processing result
+        example: "Bill of material processed successfully"
+      correlationId:
+        type: string
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: Unique identifier for request correlation
+        example: "req-20240115-103045-abc123"
+      timestamp:
+        type: datetime
+        description: Processing completion timestamp
+        example: "2024-01-15T10:30:45.123Z"
+      processedRecords:
+        type: integer
+        description: Number of records processed
+        example: 15
+      data?:
+        type: BommatProcessingResult
+        description: Optional detailed processing results
+
+  BommatControlRecord:
+    type: object
+    description: BOMMAT IDoc control record
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1BOMMAT"]
+        description: Segment type identifier
+      changeIndicator:
+        type: string
+        enum: ["I", "U", "D"]
+        description: Change indicator (Insert, Update, Delete)
+        example: "I"
+      keyFields:
+        type: BommatKeyFields
+        description: Key fields for bill of material
+        
+  BommatKeyFields:
+    type: object
+    description: Key fields for bill of material
+    properties:
+      materialNumber:
+        type: string
+        pattern: ^[A-Z0-9]{1,18}$
+        description: Material number (finished product)
+        example: "FIN000001234567"
+      plant:
+        type: string
+        pattern: ^[A-Z0-9]{1,4}$
+        description: Plant code
+        example: "P001"
+      bomUsage:
+        type: string
+        pattern: ^[0-9]{1}$
+        description: BOM usage (1=Production, 2=Engineering, etc.)
+        example: "1"
+        
+  BommatSegment:
+    type: object
+    description: Bill of material data segment
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1BOMMAT", "E1BOMMAT_ITEM", "E1BOMMAT_COMPONENT"]
+        description: Segment type
+      segmentData:
+        type: BommatSegmentData
+        description: Segment-specific data
+        
+  BommatSegmentData:
+    type: object
+    description: Bill of material segment data
+    properties:
+      materialNumber:
+        type: string
+        pattern: ^[A-Z0-9]{1,18}$
+        description: Material number
+        example: "FIN000001234567"
+      plant:
+        type: string
+        pattern: ^[A-Z0-9]{1,4}$
+        description: Plant code
+        example: "P001"
+      bomUsage:
+        type: string
+        pattern: ^[0-9]{1}$
+        description: BOM usage
+        example: "1"
+      bomAlternative:
+        type: string
+        pattern: ^[A-Z0-9]{0,2}$
+        description: BOM alternative (optional)
+        example: "01"
+      validFrom:
+        type: date-only
+        description: Valid from date
+        example: "2024-01-01"
+      validTo:
+        type: date-only
+        description: Valid to date
+        example: "2024-12-31"
+      status:
+        type: string
+        enum: ["A", "I", "P"]
+        description: Status (Active, Inactive, Planned)
+        example: "A"
+      baseQuantity:
+        type: number
+        description: Base quantity for BOM calculation
+        example: 1.0
+      baseUnit:
+        type: string
+        pattern: ^[A-Z]{1,3}$
+        description: Base unit of measure
+        example: "EA"
+      items?:
+        type: array
+        items: BommatItem
+        description: Optional BOM items/components
+        
+  BommatItem:
+    type: object
+    description: Bill of material item/component
+    properties:
+      itemNumber:
+        type: string
+        pattern: ^[0-9]{1,4}$
+        description: BOM item number
+        example: "0010"
+      componentMaterial:
+        type: string
+        pattern: ^[A-Z0-9]{1,18}$
+        description: Component material number
+        example: "COMP00001234567"
+      componentQuantity:
+        type: number
+        description: Component quantity required
+        example: 2.5
+      componentUnit:
+        type: string
+        pattern: ^[A-Z]{1,3}$
+        description: Component unit of measure
+        example: "KG"
+      validFrom:
+        type: date-only
+        description: Component valid from date
+        example: "2024-01-01"
+      validTo:
+        type: date-only
+        description: Component valid to date
+        example: "2024-12-31"
+      operation?:
+        type: string
+        pattern: ^[0-9]{1,4}$
+        description: Optional operation number
+        example: "0010"
+      scrapPercentage?:
+        type: number
+        minimum: 0
+        maximum: 100
+        description: Optional scrap percentage
+        example: 5.0
+      componentType:
+        type: string
+        enum: ["L", "N", "R", "T"]
+        description: Component type (L=Stock, N=Non-stock, R=Variable-size, T=Text)
+        example: "L"
+        
+  BommatProcessingResult:
+    type: object
+    description: Detailed BOMMAT processing results
+    properties:
+      successfulRecords:
+        type: array
+        items: string
+        description: List of successfully processed material numbers
+        example: ["FIN000001234567", "FIN000001234568"]
+      failedRecords:
+        type: array
+        items: BommatFailedRecord
+        description: List of failed records with error details
+      warnings?:
+        type: array
+        items: string
+        description: Optional processing warnings
+      bomStatistics:
+        type: BommatStatistics
+        description: BOM processing statistics
+        
+  BommatStatistics:
+    type: object
+    description: BOM processing statistics
+    properties:
+      totalBoms:
+        type: integer
+        description: Total number of BOMs processed
+        example: 5
+      totalComponents:
+        type: integer
+        description: Total number of components processed
+        example: 25
+      averageComponentsPerBom:
+        type: number
+        description: Average components per BOM
+        example: 5.0
+        
+  BommatFailedRecord:
+    type: object
+    description: Failed bill of material record
+    properties:
+      materialNumber:
+        type: string
+        description: Material number that failed processing
+        example: "FIN000001234569"
+      itemNumber?:
+        type: string
+        description: Optional item number that failed
+        example: "0010"
+      error:
+        type: string
+        description: Error description
+        example: "Invalid component material number"
+      errorCode?:
+        type: string
+        description: Optional error code
+        example: "BOMMAT_001"

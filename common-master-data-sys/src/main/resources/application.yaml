@@ -1,0 +1,110 @@
+# Common Master Data System API Configuration
+# Default configuration properties
+
+http:
+  listener:
+    host: "0.0.0.0"
+    port: "8081"
+    basePath: "/api"
+
+# Anypoint MQ Configuration
+anypoint:
+  mq:
+    client:
+      mode: "sync"
+      ackMode: "AUTO"
+      ackTimeout: "0"
+      pollingTime: "10000"
+      maxRedelivery: "3"
+      
+# Target System Configuration  
+target:
+  system:
+    baseUri: "https://postman-echo.com"
+    path: "/post"
+    timeout: "30000"
+
+# Queue Configuration
+queue:
+  ttl: "604800000" # 7 days in milliseconds
+  maxConcurrency: "1"
+  numberOfConsumers: "1"
+  
+# Circuit Breaker Configuration
+circuit:
+  breaker:
+    onErrorTypes: "CONNECTIVITY,TIMEOUT"
+    maxFailures: "3"
+    tripTimeout: "30000"
+    halfOpenAfter: "10000"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  pattern: "[%thread] %-5level %logger{36} - correlationId=%X{correlationId} - %msg%n"
+
+# Batch Processing Configuration
+batch:
+  http:
+    host: "httpbin.org"
+    port: "443"
+    protocol: "HTTPS"
+    path: "/post"
+    timeout: "30000"
+  job:
+    blockSize: "500"
+    maxConcurrency: "4"
+  retry:
+    maxAttempts: "3"
+    delay: "1000"
+
+# Scatter-Gather Configuration
+scatterGather:
+  bommat:
+    timeout: "60000"
+    maxConcurrency: "3"
+    retryPolicy:
+      maxAttempts: "3"
+      delay: "2000"
+    routes:
+      inventory:
+        host: "httpbin.org"
+        port: "443"
+        protocol: "HTTPS"
+        path: "/post"
+      costCalculation:
+        host: "postman-echo.com"
+        port: "443"
+        protocol: "HTTPS"
+        path: "/post"
+      compliance:
+        host: "httpbin.org"
+        port: "443"
+        protocol: "HTTPS"
+        path: "/delay/2"
+
+# CLFMAS Endpoint Configuration
+clfmas:
+  cache:
+    maxEntries: "1000"
+    ttl: "3600000"  # 1 hour in milliseconds (60 * 60 * 1000)
+    expirationInterval: "300000"  # 5 minutes cleanup interval
+  httpbin:
+    host: "httpbin.org"
+    port: "443"
+    protocol: "HTTPS"
+    path: "/delay/2"
+    connectionIdleTimeout: "30000"
+    responseTimeout: "60000"
+  retry:
+    maxAttempts: "5"
+    delay: "1000"  # 1000ms between retries
+  resilience:
+    timeoutEnabled: "true"
+    circuitBreakerEnabled: "true"
+
+# Application Metadata
+app:
+  name: "common-master-data-sys"
+  version: "1.0.0"
+  description: "System API for SAP IDoc master data synchronization"

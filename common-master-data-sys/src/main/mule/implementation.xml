@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:anypoint-mq="http://www.mulesoft.org/schema/mule/anypoint-mq"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/anypoint-mq http://www.mulesoft.org/schema/mule/anypoint-mq/current/mule-anypoint-mq.xsd">
+
+	<!-- MATCLF Subscriber Flow -->
+	<flow name="matclf-subscriber-flow" doc:id="matclf-subscriber-flow" maxConcurrency="${queue.maxConcurrency}">
+		<!-- [STUDIO:"MATCLF Subscriber"]<anypoint-mq:subscriber doc:name="MATCLF Subscriber" doc:id="matclf-subscriber" 
+			config-ref="Anypoint_MQ_Config" 
+			destination="${queue.names.matclf.primary}" 
+			ackMode="AUTO"
+			numberOfConsumers="${queue.numberOfConsumers}"
+			pollingTime="${anypoint.mq.client.pollingTime}">
+			<redelivery-policy maxRedeliveryCount="${anypoint.mq.client.maxRedelivery}" />
+		</anypoint-mq:subscriber> [STUDIO] -->
+		
+		<set-variable value="#[attributes.properties.correlationId default uuid()]" doc:name="Set Correlation ID" doc:id="matclf-sub-set-correlation-id" variableName="correlationId"/>
+		<set-variable value="#[attributes.properties.clientId default 'unknown']" doc:name="Set Client ID" doc:id="matclf-sub-set-client-id" variableName="clientId"/>
+		<set-variable value="#[attributes.properties.messageType default 'MATCLF']" doc:name="Set Message Type" doc:id="matclf-sub-set-message-type" variableName="messageType"/>
+		
+		<logger level="INFO" doc:name="Log Processing Start" doc:id="matclf-sub-log-start" 
+			message='#["[MATCLF-SUBSCRIBER] Processing message - CorrelationId: " ++ vars.correlationId ++ " - ClientId: " ++ vars.clientId ++ " - MessageType: " ++ vars.messageType]'/>
+		
+		<ee:transform doc:name="Transform MATCLF Message" doc:id="matclf-transform">
+			<ee:message>
+				<ee:set-payload resource="dwl/matclf-transform.dwl" />
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Call Common Processing" doc:id="matclf-call-common-processing" name="common-target-system-flow" />
+		<logger level="INFO" doc:name="Log Processing Success" doc:id="matclf-sub-log-success" 
+			message='#["[MATCLF-SUBSCRIBER] Message processed successfully - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Recoverable" 
+				doc:id="matclf-sub-error-propagate" type="HTTP:TIMEOUT, HTTP:CONNECTIVITY">
+				<logger level="WARN" doc:name="Log Recoverable Error" doc:id="matclf-sub-log-recoverable-error" 
+					message='#["[MATCLF-SUBSCRIBER] Recoverable error - will retry - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-propagate>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Any Other" 
+				doc:id="matclf-sub-error-continue" type="ANY">
+				<logger level="ERROR" doc:name="Log Non-Recoverable Error" doc:id="matclf-sub-log-non-recoverable-error" 
+					message='#["[MATCLF-SUBSCRIBER] Non-recoverable error - message will be ACKed - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- CLFMAS Subscriber Flow -->
+	<flow name="clfmas-subscriber-flow" doc:id="clfmas-subscriber-flow" maxConcurrency="${queue.maxConcurrency}">
+		<!-- [STUDIO:"CLFMAS Subscriber"]<anypoint-mq:subscriber doc:name="CLFMAS Subscriber" doc:id="clfmas-subscriber" 
+			config-ref="Anypoint_MQ_Config" 
+			destination="${queue.names.clfmas.primary}" 
+			ackMode="AUTO"
+			numberOfConsumers="${queue.numberOfConsumers}"
+			pollingTime="${anypoint.mq.client.pollingTime}">
+			<redelivery-policy maxRedeliveryCount="${anypoint.mq.client.maxRedelivery}" />
+		</anypoint-mq:subscriber> [STUDIO] -->
+		
+		<set-variable value="#[attributes.properties.correlationId default uuid()]" doc:name="Set Correlation ID" doc:id="clfmas-sub-set-correlation-id" variableName="correlationId"/>
+		<set-variable value="#[attributes.properties.clientId default 'unknown']" doc:name="Set Client ID" doc:id="clfmas-sub-set-client-id" variableName="clientId"/>
+		<set-variable value="#[attributes.properties.messageType default 'CLFMAS']" doc:name="Set Message Type" doc:id="clfmas-sub-set-message-type" variableName="messageType"/>
+		
+		<logger level="INFO" doc:name="Log Processing Start" doc:id="clfmas-sub-log-start" 
+			message='#["[CLFMAS-SUBSCRIBER] Processing message - CorrelationId: " ++ vars.correlationId ++ " - ClientId: " ++ vars.clientId ++ " - MessageType: " ++ vars.messageType]'/>
+		
+		<ee:transform doc:name="Transform CLFMAS Message" doc:id="clfmas-transform">
+			<ee:message>
+				<ee:set-payload resource="dwl/clfmas-transform.dwl" />
+			</ee:message>
+		</ee:transform>
+		
+		<flow-ref doc:name="Call Common Processing" doc:id="clfmas-call-common-processing" name="common-target-system-flow" />
+		
+		<logger level="INFO" doc:name="Log Processing Success" doc:id="clfmas-sub-log-success" 
+			message='#["[CLFMAS-SUBSCRIBER] Message processed successfully - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Recoverable" 
+				doc:id="clfmas-sub-error-propagate" type="HTTP:TIMEOUT, HTTP:CONNECTIVITY">
+				<logger level="WARN" doc:name="Log Recoverable Error" doc:id="clfmas-sub-log-recoverable-error" 
+					message='#["[CLFMAS-SUBSCRIBER] Recoverable error - will retry - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-propagate>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Any Other" 
+				doc:id="clfmas-sub-error-continue" type="ANY">
+				<logger level="ERROR" doc:name="Log Non-Recoverable Error" doc:id="clfmas-sub-log-non-recoverable-error" 
+					message='#["[CLFMAS-SUBSCRIBER] Non-recoverable error - message will be ACKed - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- BOMMAT Subscriber Flow -->
+	<flow name="bommat-subscriber-flow" doc:id="bommat-subscriber-flow" maxConcurrency="${queue.maxConcurrency}">
+		<!-- [STUDIO:"BOMMAT Subscriber"]<anypoint-mq:subscriber doc:name="BOMMAT Subscriber" doc:id="bommat-subscriber" 
+			config-ref="Anypoint_MQ_Config" 
+			destination="${queue.names.bommat.primary}" 
+			ackMode="AUTO"
+			numberOfConsumers="${queue.numberOfConsumers}"
+			pollingTime="${anypoint.mq.client.pollingTime}">
+			<redelivery-policy maxRedeliveryCount="${anypoint.mq.client.maxRedelivery}" />
+		</anypoint-mq:subscriber> [STUDIO] -->
+		
+		<set-variable value="#[attributes.properties.correlationId default uuid()]" doc:name="Set Correlation ID" doc:id="bommat-sub-set-correlation-id" variableName="correlationId"/>
+		<set-variable value="#[attributes.properties.clientId default 'unknown']" doc:name="Set Client ID" doc:id="bommat-sub-set-client-id" variableName="clientId"/>
+		<set-variable value="#[attributes.properties.messageType default 'BOMMAT']" doc:name="Set Message Type" doc:id="bommat-sub-set-message-type" variableName="messageType"/>
+		
+		<logger level="INFO" doc:name="Log Processing Start" doc:id="bommat-sub-log-start" 
+			message='#["[BOMMAT-SUBSCRIBER] Processing message - CorrelationId: " ++ vars.correlationId ++ " - ClientId: " ++ vars.clientId ++ " - MessageType: " ++ vars.messageType]'/>
+		
+		<ee:transform doc:name="Transform BOMMAT Message" doc:id="bommat-transform">
+			<ee:message>
+				<ee:set-payload resource="dwl/bommat-transform.dwl" />
+			</ee:message>
+		</ee:transform>
+		
+		<flow-ref doc:name="Call Common Processing" doc:id="bommat-call-common-processing" name="common-target-system-flow" />
+		
+		<logger level="INFO" doc:name="Log Processing Success" doc:id="bommat-sub-log-success" 
+			message='#["[BOMMAT-SUBSCRIBER] Message processed successfully - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Recoverable" 
+				doc:id="bommat-sub-error-propagate" type="HTTP:TIMEOUT, HTTP:CONNECTIVITY">
+				<logger level="WARN" doc:name="Log Recoverable Error" doc:id="bommat-sub-log-recoverable-error" 
+					message='#["[BOMMAT-SUBSCRIBER] Recoverable error - will retry - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-propagate>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Any Other" 
+				doc:id="bommat-sub-error-continue" type="ANY">
+				<logger level="ERROR" doc:name="Log Non-Recoverable Error" doc:id="bommat-sub-log-non-recoverable-error" 
+					message='#["[BOMMAT-SUBSCRIBER] Non-recoverable error - message will be ACKed - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- ADRMAS Subscriber Flow -->
+	<flow name="adrmas-subscriber-flow" doc:id="adrmas-subscriber-flow" maxConcurrency="${queue.maxConcurrency}">
+		<!-- [STUDIO:"ADRMAS Subscriber"]<anypoint-mq:subscriber doc:name="ADRMAS Subscriber" doc:id="adrmas-subscriber" 
+			config-ref="Anypoint_MQ_Config" 
+			destination="${queue.names.adrmas.primary}" 
+			ackMode="AUTO"
+			numberOfConsumers="${queue.numberOfConsumers}"
+			pollingTime="${anypoint.mq.client.pollingTime}">
+			<redelivery-policy maxRedeliveryCount="${anypoint.mq.client.maxRedelivery}" />
+		</anypoint-mq:subscriber> [STUDIO] -->
+		
+		<set-variable value="#[attributes.properties.correlationId default uuid()]" doc:name="Set Correlation ID" doc:id="adrmas-sub-set-correlation-id" variableName="correlationId"/>
+		<set-variable value="#[attributes.properties.clientId default 'unknown']" doc:name="Set Client ID" doc:id="adrmas-sub-set-client-id" variableName="clientId"/>
+		<set-variable value="#[attributes.properties.messageType default 'ADRMAS']" doc:name="Set Message Type" doc:id="adrmas-sub-set-message-type" variableName="messageType"/>
+		
+		<logger level="INFO" doc:name="Log Processing Start" doc:id="adrmas-sub-log-start" 
+			message='#["[ADRMAS-SUBSCRIBER] Processing message - CorrelationId: " ++ vars.correlationId ++ " - ClientId: " ++ vars.clientId ++ " - MessageType: " ++ vars.messageType]'/>
+		
+		<ee:transform doc:name="Transform ADRMAS Message" doc:id="adrmas-transform">
+			<ee:message>
+				<ee:set-payload resource="dwl/adrmas-transform.dwl" />
+			</ee:message>
+		</ee:transform>
+		
+		<flow-ref doc:name="Call Common Processing" doc:id="adrmas-call-common-processing" name="common-target-system-flow" />
+		
+		<logger level="INFO" doc:name="Log Processing Success" doc:id="adrmas-sub-log-success" 
+			message='#["[ADRMAS-SUBSCRIBER] Message processed successfully - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Recoverable" 
+				doc:id="adrmas-sub-error-propagate" type="HTTP:TIMEOUT, HTTP:CONNECTIVITY">
+				<logger level="WARN" doc:name="Log Recoverable Error" doc:id="adrmas-sub-log-recoverable-error" 
+					message='#["[ADRMAS-SUBSCRIBER] Recoverable error - will retry - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-propagate>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Any Other" 
+				doc:id="adrmas-sub-error-continue" type="ANY">
+				<logger level="ERROR" doc:name="Log Non-Recoverable Error" doc:id="adrmas-sub-log-non-recoverable-error" 
+					message='#["[ADRMAS-SUBSCRIBER] Non-recoverable error - message will be ACKed - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- Common Target System Flow -->
+	<sub-flow name="common-target-system-flow" doc:id="common-target-system-flow">
+		<logger level="INFO" doc:name="Log Target System Call Start" doc:id="target-log-start" 
+			message='#["[TARGET-SYSTEM] Calling target system - CorrelationId: " ++ vars.correlationId ++ " - MessageType: " ++ vars.messageType]'/>
+		
+		<ee:transform doc:name="Prepare Target System Payload" doc:id="target-transform">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		
+		<http:request method="POST" doc:name="Call Target System" doc:id="target-http-request" config-ref="HTTP_Request_config" path="${target.system.path}" responseTimeout="${target.system.timeout}">
+					<http:headers><![CDATA[#[{
+						"X-Correlation-ID": vars.correlationId,
+						"X-Client-ID": vars.clientId,
+						"X-Message-Type": vars.messageType
+					}]]]></http:headers>
+				</http:request>
+		
+		<logger level="INFO" doc:name="Log Target System Success" doc:id="target-log-success" 
+			message='#["[TARGET-SYSTEM] Target system call successful - CorrelationId: " ++ vars.correlationId ++ " - StatusCode: " ++ attributes.statusCode]'/>
+	</sub-flow>
+
+
+</mule>

@@ -1,0 +1,15 @@
+{
+  "status": "CREATED",
+  "message": "Classification master created successfully",
+  "correlationId": "req-20240115-103545-def789",
+  "timestamp": "2024-01-15T10:35:22.456Z",
+  "resourceId": "clfmas-MATERIAL_CLASS_01",
+  "processedRecords": 1,
+  "data": {
+    "successfulRecords": [
+      "MATERIAL_CLASS_01"
+    ],
+    "failedRecords": [],
+    "warnings": []
+  }
+}

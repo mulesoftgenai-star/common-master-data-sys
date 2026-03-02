@@ -1,0 +1,15 @@
+{
+  "status": "SUCCESS",
+  "message": "Material classification processed successfully",
+  "correlationId": "req-20240115-103045-abc123",
+  "timestamp": "2024-01-15T10:30:47.123Z",
+  "processedRecords": 2,
+  "data": {
+    "successfulRecords": [
+      "MAT000001234567",
+      "MAT000001234568"
+    ],
+    "failedRecords": [],
+    "warnings": []
+  }
+}

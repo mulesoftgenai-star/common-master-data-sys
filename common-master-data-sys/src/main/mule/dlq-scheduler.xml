@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:anypoint-mq="http://www.mulesoft.org/schema/mule/anypoint-mq"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/anypoint-mq http://www.mulesoft.org/schema/mule/anypoint-mq/current/mule-anypoint-mq.xsd">
+
+	<!-- MATCLF DLQ Scheduler Flow -->
+	<flow name="matclf-dlq-scheduler-flow" doc:id="matclf-dlq-scheduler-flow">
+		<scheduler doc:name="MATCLF DLQ Scheduler" doc:id="matclf-dlq-scheduler" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="${scheduler.dlq.frequency}" startDelay="${scheduler.dlq.startDelay}"/>
+			</scheduling-strategy>
+		</scheduler>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Start" doc:id="matclf-dlq-log-start" 
+			message='#["[MATCLF-DLQ-SCHEDULER] Starting DLQ processing for MATCLF messages"]'/>
+		
+		<set-variable value="MATCLF" doc:name="Set Message Type" doc:id="matclf-dlq-set-message-type" variableName="messageType"/>
+		<set-variable value="${queue.names.matclf.dlq}" doc:name="Set DLQ Name" doc:id="matclf-dlq-set-dlq-name" variableName="dlqName"/>
+		<set-variable value="${queue.names.matclf.primary}" doc:name="Set Primary Queue Name" doc:id="matclf-dlq-set-primary-queue" variableName="primaryQueueName"/>
+		
+		<flow-ref doc:name="Process DLQ Messages" doc:id="matclf-dlq-process" name="process-dlq-messages-flow"/>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Complete" doc:id="matclf-dlq-log-complete" 
+			message='#["[MATCLF-DLQ-SCHEDULER] DLQ processing completed for MATCLF messages"]'/>
+		
+		<error-handler>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="matclf-dlq-error-handler">
+				<logger level="ERROR" doc:name="Log DLQ Processing Error" doc:id="matclf-dlq-log-error" 
+					message='#["[MATCLF-DLQ-SCHEDULER] Error processing DLQ - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- CLFMAS DLQ Scheduler Flow -->
+	<flow name="clfmas-dlq-scheduler-flow" doc:id="clfmas-dlq-scheduler-flow">
+		<scheduler doc:name="CLFMAS DLQ Scheduler" doc:id="clfmas-dlq-scheduler" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="${scheduler.dlq.frequency}" startDelay="${scheduler.dlq.startDelay}"/>
+			</scheduling-strategy>
+		</scheduler>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Start" doc:id="clfmas-dlq-log-start" 
+			message='#["[CLFMAS-DLQ-SCHEDULER] Starting DLQ processing for CLFMAS messages"]'/>
+		
+		<set-variable value="CLFMAS" doc:name="Set Message Type" doc:id="clfmas-dlq-set-message-type" variableName="messageType"/>
+		<set-variable value="${queue.names.clfmas.dlq}" doc:name="Set DLQ Name" doc:id="clfmas-dlq-set-dlq-name" variableName="dlqName"/>
+		<set-variable value="${queue.names.clfmas.primary}" doc:name="Set Primary Queue Name" doc:id="clfmas-dlq-set-primary-queue" variableName="primaryQueueName"/>
+		
+		<flow-ref doc:name="Process DLQ Messages" doc:id="clfmas-dlq-process" name="process-dlq-messages-flow"/>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Complete" doc:id="clfmas-dlq-log-complete" 
+			message='#["[CLFMAS-DLQ-SCHEDULER] DLQ processing completed for CLFMAS messages"]'/>
+		
+		<error-handler>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="clfmas-dlq-error-handler">
+				<logger level="ERROR" doc:name="Log DLQ Processing Error" doc:id="clfmas-dlq-log-error" 
+					message='#["[CLFMAS-DLQ-SCHEDULER] Error processing DLQ - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- BOMMAT DLQ Scheduler Flow -->
+	<flow name="bommat-dlq-scheduler-flow" doc:id="bommat-dlq-scheduler-flow">
+		<scheduler doc:name="BOMMAT DLQ Scheduler" doc:id="bommat-dlq-scheduler" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="${scheduler.dlq.frequency}" startDelay="${scheduler.dlq.startDelay}"/>
+			</scheduling-strategy>
+		</scheduler>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Start" doc:id="bommat-dlq-log-start" 
+			message='#["[BOMMAT-DLQ-SCHEDULER] Starting DLQ processing for BOMMAT messages"]'/>
+		
+		<set-variable value="BOMMAT" doc:name="Set Message Type" doc:id="bommat-dlq-set-message-type" variableName="messageType"/>
+		<set-variable value="${queue.names.bommat.dlq}" doc:name="Set DLQ Name" doc:id="bommat-dlq-set-dlq-name" variableName="dlqName"/>
+		<set-variable value="${queue.names.bommat.primary}" doc:name="Set Primary Queue Name" doc:id="bommat-dlq-set-primary-queue" variableName="primaryQueueName"/>
+		
+		<flow-ref doc:name="Process DLQ Messages" doc:id="bommat-dlq-process" name="process-dlq-messages-flow"/>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Complete" doc:id="bommat-dlq-log-complete" 
+			message='#["[BOMMAT-DLQ-SCHEDULER] DLQ processing completed for BOMMAT messages"]'/>
+		
+		<error-handler>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="bommat-dlq-error-handler">
+				<logger level="ERROR" doc:name="Log DLQ Processing Error" doc:id="bommat-dlq-log-error" 
+					message='#["[BOMMAT-DLQ-SCHEDULER] Error processing DLQ - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- ADRMAS DLQ Scheduler Flow -->
+	<flow name="adrmas-dlq-scheduler-flow" doc:id="adrmas-dlq-scheduler-flow">
+		<scheduler doc:name="ADRMAS DLQ Scheduler" doc:id="adrmas-dlq-scheduler" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="${scheduler.dlq.frequency}" startDelay="${scheduler.dlq.startDelay}"/>
+			</scheduling-strategy>
+		</scheduler>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Start" doc:id="adrmas-dlq-log-start" 
+			message='#["[ADRMAS-DLQ-SCHEDULER] Starting DLQ processing for ADRMAS messages"]'/>
+		
+		<set-variable value="ADRMAS" doc:name="Set Message Type" doc:id="adrmas-dlq-set-message-type" variableName="messageType"/>
+		<set-variable value="${queue.names.adrmas.dlq}" doc:name="Set DLQ Name" doc:id="adrmas-dlq-set-dlq-name" variableName="dlqName"/>
+		<set-variable value="${queue.names.adrmas.primary}" doc:name="Set Primary Queue Name" doc:id="adrmas-dlq-set-primary-queue" variableName="primaryQueueName"/>
+		
+		<flow-ref doc:name="Process DLQ Messages" doc:id="adrmas-dlq-process" name="process-dlq-messages-flow"/>
+		
+		<logger level="INFO" doc:name="Log DLQ Processing Complete" doc:id="adrmas-dlq-log-complete" 
+			message='#["[ADRMAS-DLQ-SCHEDULER] DLQ processing completed for ADRMAS messages"]'/>
+		
+		<error-handler>
+			<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="adrmas-dlq-error-handler">
+				<logger level="ERROR" doc:name="Log DLQ Processing Error" doc:id="adrmas-dlq-log-error" 
+					message='#["[ADRMAS-DLQ-SCHEDULER] Error processing DLQ - Error: " ++ error.description]'/>
+			</on-error-continue>
+		</error-handler>
+	</flow>
+
+	<!-- Process DLQ Messages Flow -->
+	<flow name="process-dlq-messages-flow" doc:id="process-dlq-messages-flow">
+		<logger level="INFO" doc:name="Log DLQ Processing" doc:id="dlq-process-log-start" 
+			message='#["[DLQ-PROCESSOR] Processing DLQ messages - MessageType: " ++ vars.messageType ++ " - DLQ: " ++ vars.dlqName]'/>
+		
+		<set-variable value="0" doc:name="Initialize Message Counter" doc:id="dlq-init-counter" variableName="messageCounter"/>
+		
+		<until-successful maxRetries="10" millisBetweenRetries="1000" doc:name="Process All Messages" doc:id="dlq-until-successful">
+			<try doc:name="Try Consume Message" doc:id="dlq-try-consume">
+				<!-- [STUDIO:"Consume from DLQ"]<anypoint-mq:consume doc:name="Consume from DLQ" doc:id="dlq-consume" 
+					config-ref="Anypoint_MQ_Config" 
+					destination="#[vars.dlqName&#93;"
+					ackMode="MANUAL"
+					timeout="5000">
+				</anypoint-mq:consume> [STUDIO] -->
+				
+				<choice doc:name="Check if Message Exists" doc:id="dlq-check-message">
+					<when expression="#[payload != null]">
+						<set-variable value="#[vars.messageCounter + 1]" doc:name="Increment Counter" doc:id="dlq-increment-counter" variableName="messageCounter"/>
+						
+						<set-variable value="#[attributes.properties.correlationId default uuid()]" doc:name="Set Correlation ID" doc:id="dlq-set-correlation-id" variableName="correlationId"/>
+						<set-variable value="#[attributes.properties.clientId default 'unknown']" doc:name="Set Client ID" doc:id="dlq-set-client-id" variableName="clientId"/>
+						
+						<logger level="INFO" doc:name="Log Message Reprocessing" doc:id="dlq-log-reprocessing" 
+							message='#["[DLQ-PROCESSOR] Reprocessing message - CorrelationId: " ++ vars.correlationId ++ " - MessageType: " ++ vars.messageType ++ " - Counter: " ++ vars.messageCounter]'/>
+						
+						<ee:transform doc:name="Add Reprocessing Info" doc:id="dlq-add-reprocessing-info">
+							<ee:message>
+								<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload ++ {
+	reprocessedAt: now(),
+	reprocessedFromDLQ: true,
+	originalFailureTimestamp: attributes.properties.failureTimestamp,
+	originalErrorDescription: attributes.properties.errorDescription
+}]]></ee:set-payload>
+							</ee:message>
+						</ee:transform>
+						
+						<!-- [STUDIO:"Republish to Primary Queue"]<anypoint-mq:publish doc:name="Republish to Primary Queue" doc:id="dlq-republish" 
+							config-ref="Anypoint_MQ_Config" 
+							destination="#[vars.primaryQueueName&#93;">
+							<anypoint-mq:body><![CDATA[#[payload&#93;&#93;&#93;></anypoint-mq:body>
+							<anypoint-mq:properties>
+								<anypoint-mq:property key="correlationId" value="#[vars.correlationId&#93;" />
+								<anypoint-mq:property key="clientId" value="#[vars.clientId&#93;" />
+								<anypoint-mq:property key="messageType" value="#[vars.messageType&#93;" />
+								<anypoint-mq:property key="reprocessedFromDLQ" value="true" />
+								<anypoint-mq:property key="reprocessedAt" value="#[now()&#93;" />
+							</anypoint-mq:properties>
+						</anypoint-mq:publish> [STUDIO] -->
+						
+						<!-- [STUDIO:"ACK DLQ Message"]<anypoint-mq:ack doc:name="ACK DLQ Message" doc:id="dlq-ack" ackId="#[attributes.ackId&#93;" config-ref="Anypoint_MQ_Config" ackToken="temp"/> [STUDIO] -->
+						
+						<logger level="INFO" doc:name="Log Message Republished" doc:id="dlq-log-republished" 
+							message='#["[DLQ-PROCESSOR] Message republished successfully - CorrelationId: " ++ vars.correlationId ++ " - MessageType: " ++ vars.messageType]'/>
+					</when>
+					<otherwise>
+						<logger level="DEBUG" doc:name="Log No Messages" doc:id="dlq-log-no-messages" 
+							message='#["[DLQ-PROCESSOR] No messages in DLQ - MessageType: " ++ vars.messageType ++ " - Processed: " ++ vars.messageCounter ++ " messages"]'/>
+						<raise-error doc:name="Raise No More Messages" doc:id="dlq-raise-no-messages" type="CUSTOM:NO_MORE_MESSAGES"/>
+					</otherwise>
+				</choice>
+				
+				<error-handler>
+					<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Message Processing" doc:id="dlq-error-message-processing">
+						<logger level="ERROR" doc:name="Log Message Processing Error" doc:id="dlq-log-message-error" 
+							message='#["[DLQ-PROCESSOR] Error processing message from DLQ - CorrelationId: " ++ vars.correlationId ++ " - Error: " ++ error.description]'/>
+						<!-- [STUDIO:"NACK DLQ Message"]<anypoint-mq:nack doc:name="NACK DLQ Message" doc:id="dlq-nack" ackId="#[attributes.ackId&#93;" config-ref="Anypoint_MQ_Config" ackToken="temp"/> [STUDIO] -->
+					</on-error-propagate>
+				</error-handler>
+			</try>
+			<error-handler>
+				<on-error-continue enableNotifications="true" logException="false" doc:name="On Error Continue - No More Messages" doc:id="dlq-error-no-messages" type="CUSTOM:NO_MORE_MESSAGES">
+					<logger level="INFO" doc:name="Log Processing Complete" doc:id="dlq-log-processing-complete" 
+						message='#["[DLQ-PROCESSOR] DLQ processing completed - MessageType: " ++ vars.messageType ++ " - Total processed: " ++ vars.messageCounter ++ " messages"]'/>
+				</on-error-continue>
+				<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Other Errors" doc:id="dlq-error-other">
+					<logger level="ERROR" doc:name="Log Processing Error" doc:id="dlq-log-processing-error" 
+						message='#["[DLQ-PROCESSOR] Error in DLQ processing - MessageType: " ++ vars.messageType ++ " - Error: " ++ error.description]'/>
+				</on-error-continue>
+			</error-handler>
+		</until-successful>
+		
+		<logger level="INFO" doc:name="Log Processing Summary" doc:id="dlq-log-summary" 
+			message='#["[DLQ-PROCESSOR] DLQ processing summary - MessageType: " ++ vars.messageType ++ " - Total reprocessed: " ++ vars.messageCounter ++ " messages"]'/>
+	</flow>
+
+</mule>

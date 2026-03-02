@@ -1,0 +1,20 @@
+{
+  "status": "SUCCESS",
+  "message": "Address master processed successfully",
+  "correlationId": "req-20240115-104530-jkl789",
+  "timestamp": "2024-01-15T10:45:33.012Z",
+  "processedRecords": 1,
+  "data": {
+    "successfulRecords": [
+      "0000012345"
+    ],
+    "failedRecords": [],
+    "warnings": [],
+    "addressStatistics": {
+      "totalAddresses": 1,
+      "organizationAddresses": 1,
+      "personAddresses": 0,
+      "addressesWithCommunication": 1
+    }
+  }
+}

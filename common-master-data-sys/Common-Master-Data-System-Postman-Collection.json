@@ -1,0 +1,507 @@
+{
+	"info": {
+		"_postman_id": "e4b7c8d5-8f92-4a3e-9b1c-2d6f5e8a7c0b",
+		"name": "Common Master Data System API",
+		"description": "System API for handling SAP IDoc integrations for master data synchronization. This API follows API-led connectivity patterns and provides secure, reliable endpoints for processing various IDoc types including Material Classification, Classification Master, Bill of Materials, and Address Master data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "common-master-data-sys"
+	},
+	"item": [
+		{
+			"name": "Material Classification IDoc",
+			"item": [
+				{
+					"name": "Process Material Classification IDoc - Success",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has correlationId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('correlationId');",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate correlation ID if not provided",
+									"if (!pm.environment.get('correlationId')) {",
+									"    const correlationId = 'req-' + new Date().toISOString().replace(/[:\\-T\\.]/g, '').slice(0, 15) + '-' + Math.random().toString(36).substring(2, 8);",
+									"    pm.environment.set('correlationId', correlationId);",
+									"}",
+									"",
+									"// Generate trace ID",
+									"const traceId = 'trace-' + new Date().toISOString().replace(/[:\\-T\\.]/g, '').slice(0, 15) + Math.random().toString(36).substring(2, 15);",
+									"pm.environment.set('traceId', traceId);",
+									"",
+									"// Generate span ID",
+									"const spanId = 'span-' + Math.random().toString(36).substring(2, 18);",
+									"pm.environment.set('spanId', spanId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "client-id",
+								"value": "{{clientId}}",
+								"description": "Unique identifier for the client application"
+							},
+							{
+								"key": "correlation-id",
+								"value": "{{correlationId}}",
+								"description": "Unique identifier for request correlation and tracing"
+							},
+							{
+								"key": "x-trace-id",
+								"value": "{{traceId}}",
+								"description": "Trace identifier for distributed tracing"
+							},
+							{
+								"key": "x-span-id",
+								"value": "{{spanId}}",
+								"description": "Span identifier for distributed tracing"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"idocNumber\": \"0000000001234567\",\n    \"messageType\": \"MATCLF\",\n    \"senderPort\": \"SAPCLNT100\",\n    \"receiverPort\": \"MULESOFT_SYS\",\n    \"createdDate\": \"2024-01-15\",\n    \"createdTime\": \"10:30:45\"\n  },\n  \"controlRecord\": {\n    \"segmentType\": \"E1MATCLF\",\n    \"changeIndicator\": \"I\",\n    \"keyFields\": {\n      \"materialNumber\": \"MAT000001234567\",\n      \"classType\": \"001\",\n      \"className\": \"MATERIAL_CLASS_01\"\n    }\n  },\n  \"segments\": [\n    {\n      \"segmentType\": \"E1MATCLF\",\n      \"segmentData\": {\n        \"materialNumber\": \"MAT000001234567\",\n        \"classType\": \"001\",\n        \"className\": \"MATERIAL_CLASS_01\",\n        \"validFrom\": \"2024-01-01\",\n        \"validTo\": \"2024-12-31\",\n        \"status\": \"A\",\n        \"characteristics\": [\n          {\n            \"characteristicName\": \"COLOR\",\n            \"characteristicValue\": \"BLUE\"\n          },\n          {\n            \"characteristicName\": \"SIZE\",\n            \"characteristicValue\": \"LARGE\",\n            \"unit\": \"MM\"\n          }\n        ]\n      }\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matclf",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"matclf"
+							]
+						},
+						"description": "Processes incoming Material Classification IDoc and returns processing status"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoint for processing Material Classification IDoc data"
+		},
+		{
+			"name": "Classification Master IDoc",
+			"item": [
+				{
+					"name": "Process Classification Master IDoc - Success",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has correlationId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('correlationId');",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "client-id",
+								"value": "{{clientId}}",
+								"description": "Unique identifier for the client application"
+							},
+							{
+								"key": "correlation-id",
+								"value": "{{correlationId}}",
+								"description": "Unique identifier for request correlation and tracing"
+							},
+							{
+								"key": "x-trace-id",
+								"value": "{{traceId}}",
+								"description": "Trace identifier for distributed tracing"
+							},
+							{
+								"key": "x-span-id",
+								"value": "{{spanId}}",
+								"description": "Span identifier for distributed tracing"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"idocNumber\": \"0000000001234568\",\n    \"messageType\": \"CLFMAS\",\n    \"senderPort\": \"SAPCLNT100\",\n    \"receiverPort\": \"MULESOFT_SYS\",\n    \"createdDate\": \"2024-01-15\",\n    \"createdTime\": \"10:35:20\"\n  },\n  \"controlRecord\": {\n    \"segmentType\": \"E1CLFMAS\",\n    \"changeIndicator\": \"I\",\n    \"keyFields\": {\n      \"classType\": \"001\",\n      \"className\": \"MATERIAL_CLASS_01\",\n      \"classVersion\": \"001\"\n    }\n  },\n  \"segments\": [\n    {\n      \"segmentType\": \"E1CLFMAS\",\n      \"segmentData\": {\n        \"classType\": \"001\",\n        \"className\": \"MATERIAL_CLASS_01\",\n        \"classVersion\": \"001\",\n        \"validFrom\": \"2024-01-01\",\n        \"validTo\": \"2024-12-31\",\n        \"status\": \"A\",\n        \"description\": \"Material Classification Master\"\n      }\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/clfmas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clfmas"
+							]
+						},
+						"description": "Processes incoming Classification Master IDoc and returns processing status"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoint for processing Classification Master IDoc data"
+		},
+		{
+			"name": "Bill of Material IDoc",
+			"item": [
+				{
+					"name": "Process Bill of Material IDoc - Success",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has correlationId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('correlationId');",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "client-id",
+								"value": "{{clientId}}",
+								"description": "Unique identifier for the client application"
+							},
+							{
+								"key": "correlation-id",
+								"value": "{{correlationId}}",
+								"description": "Unique identifier for request correlation and tracing"
+							},
+							{
+								"key": "x-trace-id",
+								"value": "{{traceId}}",
+								"description": "Trace identifier for distributed tracing"
+							},
+							{
+								"key": "x-span-id",
+								"value": "{{spanId}}",
+								"description": "Span identifier for distributed tracing"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"idocNumber\": \"0000000001234569\",\n    \"messageType\": \"BOMMAT\",\n    \"senderPort\": \"SAPCLNT100\",\n    \"receiverPort\": \"MULESOFT_SYS\",\n    \"createdDate\": \"2024-01-15\",\n    \"createdTime\": \"10:40:15\"\n  },\n  \"controlRecord\": {\n    \"segmentType\": \"E1BOMMAT\",\n    \"changeIndicator\": \"I\",\n    \"keyFields\": {\n      \"materialNumber\": \"PROD000001234567\",\n      \"plant\": \"1000\",\n      \"bomUsage\": \"1\"\n    }\n  },\n  \"segments\": [\n    {\n      \"segmentType\": \"E1BOMMAT\",\n      \"segmentData\": {\n        \"materialNumber\": \"PROD000001234567\",\n        \"plant\": \"1000\",\n        \"bomUsage\": \"1\",\n        \"validFrom\": \"2024-01-01\",\n        \"validTo\": \"2024-12-31\",\n        \"baseQuantity\": 1,\n        \"baseUnit\": \"EA\",\n        \"status\": \"A\",\n        \"bomComponents\": [\n          {\n            \"itemNumber\": \"0010\",\n            \"componentMaterial\": \"COMP000001234567\",\n            \"quantity\": 2,\n            \"unit\": \"EA\",\n            \"validFrom\": \"2024-01-01\",\n            \"validTo\": \"2024-12-31\"\n          }\n        ]\n      }\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bommat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bommat"
+							]
+						},
+						"description": "Processes incoming Bill of Material IDoc and returns processing status"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoint for processing Bill of Material IDoc data"
+		},
+		{
+			"name": "Address Master IDoc",
+			"item": [
+				{
+					"name": "Process Address Master IDoc - Success",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has correlationId\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('correlationId');",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 5000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "client-id",
+								"value": "{{clientId}}",
+								"description": "Unique identifier for the client application"
+							},
+							{
+								"key": "correlation-id",
+								"value": "{{correlationId}}",
+								"description": "Unique identifier for request correlation and tracing"
+							},
+							{
+								"key": "x-trace-id",
+								"value": "{{traceId}}",
+								"description": "Trace identifier for distributed tracing"
+							},
+							{
+								"key": "x-span-id",
+								"value": "{{spanId}}",
+								"description": "Span identifier for distributed tracing"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"idocNumber\": \"0000000001234570\",\n    \"messageType\": \"ADRMAS\",\n    \"senderPort\": \"SAPCLNT100\",\n    \"receiverPort\": \"MULESOFT_SYS\",\n    \"createdDate\": \"2024-01-15\",\n    \"createdTime\": \"10:45:30\"\n  },\n  \"controlRecord\": {\n    \"segmentType\": \"E1ADRMAS\",\n    \"changeIndicator\": \"I\",\n    \"keyFields\": {\n      \"addressNumber\": \"0000012345\",\n      \"addressVersion\": \"00001\"\n    }\n  },\n  \"segments\": [\n    {\n      \"segmentType\": \"E1ADRMAS\",\n      \"segmentData\": {\n        \"addressNumber\": \"0000012345\",\n        \"addressVersion\": \"00001\",\n        \"validFrom\": \"2024-01-01\",\n        \"validTo\": \"2024-12-31\",\n        \"addressType\": \"1\",\n        \"name1\": \"ACME Corporation\",\n        \"name2\": \"Manufacturing Division\",\n        \"street\": \"123 Industrial Way\",\n        \"city\": \"Springfield\",\n        \"postalCode\": \"12345-6789\",\n        \"region\": \"IL\",\n        \"country\": \"US\",\n        \"language\": \"EN\",\n        \"communicationData\": [\n          {\n            \"communicationType\": \"EMAIL\",\n            \"communicationNumber\": \"contact@acme.com\",\n            \"preferred\": true\n          }\n        ]\n      }\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/adrmas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"adrmas"
+							]
+						},
+						"description": "Processes incoming Address Master IDoc and returns processing status"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoint for processing Address Master IDoc data"
+		},
+		{
+			"name": "Error Scenarios",
+			"item": [
+				{
+					"name": "Test Bad Request - Invalid IDoc Data",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"Response has error information\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('error');",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData).to.have.property('timestamp');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "client-id",
+								"value": "{{clientId}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"messageType\": \"INVALID\"\n  },\n  \"segments\": []\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matclf",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"matclf"
+							]
+						},
+						"description": "Test request with invalid IDoc data to trigger 400 Bad Request response"
+					},
+					"response": []
+				},
+				{
+					"name": "Test Unauthorized - Missing Client ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.expect(pm.response.code).to.eql(401);",
+									"});",
+									"",
+									"pm.test(\"Response has error information\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('error');",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"header\": {\n    \"idocNumber\": \"0000000001234567\",\n    \"messageType\": \"MATCLF\",\n    \"senderPort\": \"SAPCLNT100\",\n    \"receiverPort\": \"MULESOFT_SYS\"\n  },\n  \"segments\": []\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/matclf",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"matclf"
+							]
+						},
+						"description": "Test request without client-id header to trigger 401 Unauthorized response"
+					},
+					"response": []
+				}
+			],
+			"description": "Test cases for various error scenarios"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script for the collection",
+					"// Generate correlation ID if not provided",
+					"if (!pm.environment.get('correlationId')) {",
+					"    const correlationId = 'req-' + new Date().toISOString().replace(/[:\\-T\\.]/g, '').slice(0, 15) + '-' + Math.random().toString(36).substring(2, 8);",
+					"    pm.environment.set('correlationId', correlationId);",
+					"}",
+					"",
+					"// Generate trace ID",
+					"const traceId = 'trace-' + new Date().toISOString().replace(/[:\\-T\\.]/g, '').slice(0, 15) + Math.random().toString(36).substring(2, 15);",
+					"pm.environment.set('traceId', traceId);",
+					"",
+					"// Generate span ID",
+					"const spanId = 'span-' + Math.random().toString(36).substring(2, 18);",
+					"pm.environment.set('spanId', spanId);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script for the collection",
+					"pm.test(\"Response Content-Type is application/json\", function () {",
+					"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+					"});",
+					"",
+					"pm.test(\"Response has valid JSON\", function () {",
+					"    pm.response.to.have.jsonBody();",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.company.com/master-data/v1.0",
+			"type": "string",
+			"description": "Base URL for the Common Master Data System API"
+		},
+		{
+			"key": "clientId",
+			"value": "mobile-app-v1",
+			"type": "string",
+			"description": "Default client ID for API requests"
+		},
+		{
+			"key": "correlationId",
+			"value": "",
+			"type": "string",
+			"description": "Auto-generated correlation ID for request tracing"
+		},
+		{
+			"key": "traceId",
+			"value": "",
+			"type": "string",
+			"description": "Auto-generated trace ID for distributed tracing"
+		},
+		{
+			"key": "spanId",
+			"value": "",
+			"type": "string",
+			"description": "Auto-generated span ID for distributed tracing"
+		}
+	]
+}

@@ -1,0 +1,23 @@
+{
+  "status": "CREATED",
+  "message": "Address master created successfully",
+  "correlationId": "req-20240115-104530-jkl789",
+  "timestamp": "2024-01-15T10:45:33.012Z",
+  "resourceId": "adrmas-0000012345",
+  "processedRecords": 1,
+  "data": {
+    "successfulRecords": [
+      "0000012345"
+    ],
+    "failedRecords": [],
+    "warnings": [
+      "Tax number format not validated for country US"
+    ],
+    "addressStatistics": {
+      "totalAddresses": 1,
+      "organizationAddresses": 1,
+      "personAddresses": 0,
+      "addressesWithCommunication": 1
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# Test Environment Configuration
+
+http:
+  listener:
+    host: "0.0.0.0"
+    port: "8081"
+
+# Anypoint MQ Configuration - TEST
+anypoint:
+  mq:
+    url: "https://mq-us-east-1.anypoint.mulesoft.com/api/v1"
+    clientId: "test123"
+    clientSecret: "test123"
+    
+# Queue Names - TEST Environment
+queue:
+  names:
+    matclf:
+      primary: "common-master-data-sys-matclf-amq-test"
+      dlq: "common-master-data-sys-matclf-dlq-test"
+    clfmas:
+      primary: "common-master-data-sys-clfmas-amq-test"
+      dlq: "common-master-data-sys-clfmas-dlq-test"
+    bommat:
+      primary: "common-master-data-sys-bommat-amq-test"
+      dlq: "common-master-data-sys-bommat-dlq-test"
+    adrmas:
+      primary: "common-master-data-sys-adrmas-amq-test"
+      dlq: "common-master-data-sys-adrmas-dlq-test"
+
+# Target System - TEST
+target:
+  system:
+    baseUri: "https://postman-echo.com"
+
+# Logging - TEST
+logging:
+  level: "INFO"
+
+# Scheduler Configuration - TEST
+scheduler:
+  dlq:
+    frequency: "600000" # 10 minutes
+    startDelay: "120000" # 2 minutes

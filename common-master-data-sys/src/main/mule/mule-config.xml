@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:anypoint-mq="http://www.mulesoft.org/schema/mule/anypoint-mq"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/anypoint-mq http://www.mulesoft.org/schema/mule/anypoint-mq/current/mule-anypoint-mq.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+
+	<!-- Configuration Properties -->
+	<configuration-properties file="application.yaml" doc:name="Configuration properties" doc:id="6ed14d64-9a8d-49ca-bdbb-6a0a5b79b6c6" />
+	<configuration-properties file="application-${env}.yaml" doc:name="Environment Configuration properties" doc:id="7fe24d65-0b9e-4acd-cdcc-7b1b6c90c7d7" />
+	
+	<!-- Secure Configuration Properties -->
+	<!-- <secure-properties:config name="Secure_Properties_Config" file="secure-${env}.yaml" key="${encryption.key}" doc:name="Secure Properties Config" doc:id="8gf35e76-1c0f-5bed-deed-8c2c7d91d8e8" />
+ -->
+	<!-- Global Error Handler Configuration -->
+	<global-property name="environment" value="${env}" doc:name="Environment Property" />
+
+	<!-- HTTP Listener Configuration -->
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="9hg46f87-2d1g-6cfe-eff-9d3d8e02e9f9" >
+		<http:listener-connection host="${http.listener.host}" port="${http.listener.port}" />
+	</http:listener-config>
+
+	<!-- HTTP Request Configuration for Target System -->
+	<http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="0ih57g98-3e2h-7dge-fgg-0e4e9f13f0g0" >
+		<http:request-connection host="#[substringAfter(substringAfter('${target.system.baseUri}', '://'), '/') splitBy('/')[0]]" 
+								 port="#[if ('${target.system.baseUri}' contains 'https') 443 else 80]" 
+								 protocol="HTTPS" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys/1.0.0" />
+		</http:default-headers>
+	</http:request-config>
+
+	<!-- HTTP Request Configuration for Batch Processing -->
+	<http:request-config name="HTTP_Batch_Request_config" doc:name="HTTP Batch Request config" doc:id="batch-http-request-config" >
+		<http:request-connection host="${batch.http.host}" 
+								 port="${batch.http.port}" 
+								 protocol="${batch.http.protocol}" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys-batch/1.0.0" />
+		</http:default-headers>
+	</http:request-config>
+
+	<!-- HTTP Request Configuration for Scatter-Gather Inventory Route -->
+	<http:request-config name="HTTP_ScatterGather_Inventory_config" doc:name="HTTP Scatter-Gather Inventory config" doc:id="sg-inventory-http-config" >
+		<http:request-connection host="${scatterGather.bommat.routes.inventory.host}" 
+								 port="${scatterGather.bommat.routes.inventory.port}" 
+								 protocol="${scatterGather.bommat.routes.inventory.protocol}" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys-sg-inventory/1.0.0" />
+		</http:default-headers>
+	</http:request-config>
+
+	<!-- HTTP Request Configuration for Scatter-Gather Cost Calculation Route -->
+	<http:request-config name="HTTP_ScatterGather_Cost_config" doc:name="HTTP Scatter-Gather Cost config" doc:id="sg-cost-http-config" >
+		<http:request-connection host="${scatterGather.bommat.routes.costCalculation.host}" 
+								 port="${scatterGather.bommat.routes.costCalculation.port}" 
+								 protocol="${scatterGather.bommat.routes.costCalculation.protocol}" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys-sg-cost/1.0.0" />
+		</http:default-headers>
+	</http:request-config>
+
+	<!-- HTTP Request Configuration for Scatter-Gather Compliance Route -->
+	<http:request-config name="HTTP_ScatterGather_Compliance_config" doc:name="HTTP Scatter-Gather Compliance config" doc:id="sg-compliance-http-config" >
+		<http:request-connection host="${scatterGather.bommat.routes.compliance.host}" 
+								 port="${scatterGather.bommat.routes.compliance.port}" 
+								 protocol="${scatterGather.bommat.routes.compliance.protocol}" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys-sg-compliance/1.0.0" />
+		</http:default-headers>
+	</http:request-config>
+
+	<!-- Anypoint MQ Configuration -->
+	<anypoint-mq:config name="Anypoint_MQ_Config" doc:name="Anypoint MQ Config" doc:id="1ji68h09-4f3i-8ehf-ghh-1f5f0g24g1h1" >
+		<anypoint-mq:connection url="${anypoint.mq.url}" 
+								clientId="${anypoint.mq.clientId}" 
+								clientSecret="${anypoint.mq.clientSecret}" />
+	</anypoint-mq:config>
+
+	<!-- ObjectStore Configuration for CLFMAS Caching -->
+	<os:object-store name="CLFMAS_Cache_ObjectStore" doc:name="CLFMAS Cache ObjectStore" doc:id="clfmas-cache-objectstore" 
+					  maxEntries="${clfmas.cache.maxEntries}" 
+					  entryTtl="${clfmas.cache.ttl}" 
+					  expirationInterval="${clfmas.cache.expirationInterval}" />
+
+	<!-- HTTP Request Configuration for External HTTPBin Service -->
+	<http:request-config name="HTTPBin_Request_config" doc:name="HTTPBin Request config" doc:id="httpbin-request-config" 
+						 responseTimeout="${clfmas.httpbin.responseTimeout}">
+		<http:request-connection host="${clfmas.httpbin.host}" 
+								 port="${clfmas.httpbin.port}" 
+								 protocol="${clfmas.httpbin.protocol}"
+								 connectionIdleTimeout="${clfmas.httpbin.connectionIdleTimeout}" />
+		<http:default-headers>
+			<http:default-header key="Content-Type" value="application/json" />
+			<http:default-header key="User-Agent" value="common-master-data-sys-clfmas/1.0.0" />
+			<http:default-header key="Accept" value="application/json" />
+		</http:default-headers>
+	</http:request-config>
+
+</mule>

@@ -1,0 +1,36 @@
+{
+  "status": "completed",
+  "message": "MATCLF batch processing completed successfully",
+  "correlationId": "matclf-success-test-001",
+  "timestamp": "2026-03-02T12:40:00Z",
+  "batchResults": {
+    "correlationId": "matclf-success-test-001",
+    "clientId": "MUNIT-TEST-CLIENT",
+    "totalRecords": 3,
+    "successCount": 3,
+    "failureCount": 0,
+    "processedAt": "2026-03-02T12:40:00Z",
+    "completedAt": "2026-03-02T12:40:30Z",
+    "processingDuration": "PT30S",
+    "processedMaterials": [
+      {
+        "materialNumber": "MAT001",
+        "status": "SUCCESS",
+        "statusCode": 200,
+        "errorMessage": null
+      },
+      {
+        "materialNumber": "MAT002",
+        "status": "SUCCESS",
+        "statusCode": 200,
+        "errorMessage": null
+      },
+      {
+        "materialNumber": "MAT003",
+        "status": "SUCCESS",
+        "statusCode": 200,
+        "errorMessage": null
+      }
+    ]
+  }
+}

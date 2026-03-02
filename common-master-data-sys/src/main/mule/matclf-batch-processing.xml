@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:batch="http://www.mulesoft.org/schema/mule/batch"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd">
+
+	<!-- MATCLF Batch Processing Flow -->
+	<flow name="matclf-batch-processing-flow" doc:id="matclf-batch-processing-flow">
+		<logger level="INFO" doc:name="Log Batch Processing Start" doc:id="batch-log-start" 
+			message='#["[MATCLF-BATCH] Starting batch processing - CorrelationId: " ++ vars.correlationId ++ " - Total segments: " ++ sizeOf(payload.segments)]'/>
+		
+		<!-- Extract segments array for batch input -->
+		<ee:transform doc:name="Extract Segments for Batch" doc:id="extract-segments-transform">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/java
+---
+payload.segments]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="batchCorrelationId"><![CDATA[#[vars.correlationId]]]></ee:set-variable>
+				<ee:set-variable variableName="batchClientId"><![CDATA[#[vars.clientId]]]></ee:set-variable>
+				<ee:set-variable variableName="batchStartTime"><![CDATA[#[now()]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		
+		<!-- Start Batch Job -->
+		<batch:job jobName="matclf-segments-batch-job" doc:id="matclf-batch-job" blockSize="${batch.job.blockSize}" maxConcurrency="${batch.job.maxConcurrency}">
+			
+			<!-- Batch Input Phase -->
+			<batch:input doc:id="batch-input">
+				<logger level="INFO" doc:name="Log Batch Input" doc:id="batch-input-log" 
+					message='#["[MATCLF-BATCH-INPUT] Processing " ++ sizeOf(payload) ++ " segments for batch processing - CorrelationId: " ++ vars.batchCorrelationId]'/>
+			</batch:input>
+			
+			<!-- Batch Processing Phase -->
+			<batch:process-records doc:id="batch-process-records">
+				
+				<!-- Process each segment record -->
+				<batch:step name="process-segment-step" doc:id="process-segment-step">
+					<set-variable value="#[vars.batchCorrelationId]" doc:name="Set Correlation ID" doc:id="batch-set-correlation-id" variableName="correlationId"/>
+					<set-variable value="#[vars.batchClientId]" doc:name="Set Client ID" doc:id="batch-set-client-id" variableName="clientId"/>
+					<set-variable value="#[payload.materialNumber default 'UNKNOWN']" doc:name="Set Material Number" doc:id="batch-set-material-number" variableName="materialNumber"/>
+					
+					<logger level="DEBUG" doc:name="Log Segment Processing" doc:id="batch-segment-log" 
+						message='#["[MATCLF-BATCH-STEP] Processing segment - MaterialNumber: " ++ vars.materialNumber ++ " - CorrelationId: " ++ vars.correlationId]'/>
+					
+					<!-- Transform segment to target JSON format -->
+					<ee:transform doc:name="Transform Segment to Target Format" doc:id="segment-transform">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	materialNumber: payload.materialNumber default "",
+	classType: payload.classType default "",
+	className: payload.className default "",
+	characteristics: payload.characteristics default [],
+	batchProcessingInfo: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		processedAt: now(),
+		materialNumber: vars.materialNumber
+	}
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					
+					<!-- HTTP call with retry policy -->
+					<try doc:name="Try HTTP Call with Retry" doc:id="batch-try-http">
+						<until-successful maxRetries="${batch.retry.maxAttempts}" millisBetweenRetries="${batch.retry.delay}" doc:name="Until Successful HTTP Call" doc:id="batch-until-successful">
+							<http:request method="POST" doc:name="Call External HTTP Endpoint" doc:id="batch-http-request" 
+								config-ref="HTTP_Batch_Request_config" 
+								path="${batch.http.path}"
+								responseTimeout="${batch.http.timeout}">
+								<http:headers><![CDATA[#[{
+									"X-Correlation-ID": vars.correlationId,
+									"X-Client-ID": vars.clientId,
+									"X-Material-Number": vars.materialNumber,
+									"X-Batch-Processing": "true"
+								}]]]></http:headers>
+							</http:request>
+						</until-successful>
+						
+						<!-- Log successful processing -->
+						<logger level="INFO" doc:name="Log Success" doc:id="batch-success-log" 
+							message='#["[MATCLF-BATCH-STEP] Successfully processed segment - MaterialNumber: " ++ vars.materialNumber ++ " - StatusCode: " ++ attributes.statusCode ++ " - CorrelationId: " ++ vars.correlationId]'/>
+						
+						<!-- Store success result -->
+						<set-variable value="SUCCESS" doc:name="Set Result Status" doc:id="batch-set-success-status" variableName="segmentStatus"/>
+						<set-variable value="#[attributes.statusCode]" doc:name="Set Response Status" doc:id="batch-set-response-status" variableName="responseStatus"/>
+						<set-variable value="#[payload]" doc:name="Set Response Body" doc:id="batch-set-response-body" variableName="responseBody"/>
+						
+						<error-handler>
+							<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - HTTP Failure" doc:id="batch-http-error" type="ANY">
+								<logger level="ERROR" doc:name="Log HTTP Error" doc:id="batch-error-log" 
+									message='#["[MATCLF-BATCH-STEP] Failed to process segment - MaterialNumber: " ++ vars.materialNumber ++ " - Error: " ++ error.description ++ " - CorrelationId: " ++ vars.correlationId]'/>
+								
+								<!-- Mark record as failed but continue batch -->
+								<set-variable value="FAILED" doc:name="Set Failed Status" doc:id="batch-set-failed-status" variableName="segmentStatus"/>
+								<set-variable value="#[error.description]" doc:name="Set Error Description" doc:id="batch-set-error-desc" variableName="errorDescription"/>
+								<set-variable value="0" doc:name="Set Error Status Code" doc:id="batch-set-error-status" variableName="responseStatus"/>
+								<set-variable value='#[{"error": error.description, "materialNumber": vars.materialNumber}]' doc:name="Set Error Response" doc:id="batch-set-error-response" variableName="responseBody"/>
+							</on-error-continue>
+						</error-handler>
+					</try>
+				</batch:step>
+				
+			</batch:process-records>
+			
+			<!-- Batch On Complete Phase -->
+			<batch:on-complete doc:id="batch-on-complete">
+				<logger level="INFO" doc:name="Log Batch Completion" doc:id="batch-complete-log" 
+					message='#["[MATCLF-BATCH-COMPLETE] Batch processing completed - CorrelationId: " ++ vars.batchCorrelationId ++ " - Total: " ++ payload.totalRecords ++ " - Success: " ++ payload.successfulRecords ++ " - Failed: " ++ payload.failedRecords]'/>
+				
+				<!-- Aggregate results and create response -->
+				<ee:transform doc:name="Create Batch Results Response" doc:id="batch-results-transform">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	batchProcessingResults: {
+		correlationId: vars.batchCorrelationId,
+		clientId: vars.batchClientId,
+		totalRecords: payload.totalRecords,
+		successCount: payload.successfulRecords,
+		failureCount: payload.failedRecords,
+		processedAt: vars.batchStartTime,
+		completedAt: now(),
+		processingDuration: now() - vars.batchStartTime,
+		processedMaterials: payload.loadedRecords map ((record, index) -> {
+			materialNumber: record.payload.materialNumber default "UNKNOWN",
+			status: if (record.successful == true) "SUCCESS" else "FAILED",
+			statusCode: record.payload.responseStatus default 0,
+			errorMessage: if (record.successful == false) (record.payload.errorDescription default "Unknown error") else null
+		})
+	}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				
+				<logger level="INFO" doc:name="Log Final Results" doc:id="batch-final-log" 
+					message='#["[MATCLF-BATCH-COMPLETE] Final results - CorrelationId: " ++ vars.batchCorrelationId ++ " - Success Rate: " ++ ((payload.batchProcessingResults.successCount / payload.batchProcessingResults.totalRecords) * 100) ++ "%"]'/>
+			</batch:on-complete>
+			
+		</batch:job>
+		
+		<logger level="INFO" doc:name="Log Batch Flow Complete" doc:id="batch-flow-complete-log" 
+			message='#["[MATCLF-BATCH] Batch processing flow completed - CorrelationId: " ++ vars.correlationId]'/>
+	</flow>
+
+</mule>

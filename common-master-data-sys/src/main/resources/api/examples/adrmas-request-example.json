@@ -1,0 +1,60 @@
+{
+  "header": {
+    "idocNumber": "0000000001234570",
+    "messageType": "ADRMAS",
+    "senderPort": "SAPCLNT100",
+    "receiverPort": "MULESOFT_SYS",
+    "createdDate": "2024-01-15",
+    "createdTime": "10:45:30"
+  },
+  "controlRecord": {
+    "segmentType": "E1ADRMAS",
+    "changeIndicator": "I",
+    "keyFields": {
+      "addressNumber": "0000012345",
+      "addressVersion": "00001"
+    }
+  },
+  "segments": [
+    {
+      "segmentType": "E1ADRMAS",
+      "segmentData": {
+        "addressNumber": "0000012345",
+        "addressVersion": "00001",
+        "validFrom": "2024-01-01",
+        "validTo": "2024-12-31",
+        "addressType": "1",
+        "name1": "ACME Corporation",
+        "name2": "Manufacturing Division",
+        "name3": "Production Department",
+        "searchTerm1": "ACME",
+        "searchTerm2": "CORP",
+        "street": "123 Industrial Way",
+        "streetNumber": "123",
+        "district": "Industrial District",
+        "city": "Springfield",
+        "postalCode": "12345-6789",
+        "region": "IL",
+        "country": "US",
+        "language": "EN",
+        "timeZone": "UTC-6",
+        "taxNumber1": "TAX123456789",
+        "taxNumber2": "VAT987654321",
+        "communicationData": [
+          {
+            "communicationType": "EMAIL",
+            "communicationNumber": "contact@acme.com",
+            "preferred": true
+          },
+          {
+            "communicationType": "TEL",
+            "communicationNumber": "5551234567",
+            "extension": "1001",
+            "countryCode": "1",
+            "preferred": false
+          }
+        ]
+      }
+    }
+  ]
+}

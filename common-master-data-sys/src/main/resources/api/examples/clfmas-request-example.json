@@ -1,0 +1,49 @@
+{
+  "header": {
+    "idocNumber": "0000000001234568",
+    "messageType": "CLFMAS",
+    "senderPort": "SAPCLNT100",
+    "receiverPort": "MULESOFT_SYS",
+    "createdDate": "2024-01-15",
+    "createdTime": "10:35:20"
+  },
+  "controlRecord": {
+    "segmentType": "E1CLFMAS",
+    "changeIndicator": "I",
+    "keyFields": {
+      "classType": "001",
+      "className": "MATERIAL_CLASS_01",
+      "language": "EN"
+    }
+  },
+  "segments": [
+    {
+      "segmentType": "E1CLFMAS",
+      "segmentData": {
+        "classType": "001",
+        "className": "MATERIAL_CLASS_01",
+        "classDescription": "Material Classification Type 1",
+        "language": "EN",
+        "validFrom": "2024-01-01",
+        "validTo": "2024-12-31",
+        "status": "A",
+        "characteristics": [
+          {
+            "characteristicName": "COLOR",
+            "characteristicDataType": "CHAR",
+            "characteristicLength": 10,
+            "required": false,
+            "allowedValues": ["RED", "BLUE", "GREEN", "YELLOW"]
+          },
+          {
+            "characteristicName": "SIZE",
+            "characteristicDataType": "NUM",
+            "characteristicLength": 5,
+            "required": true,
+            "unit": "MM"
+          }
+        ]
+      }
+    }
+  ]
+}

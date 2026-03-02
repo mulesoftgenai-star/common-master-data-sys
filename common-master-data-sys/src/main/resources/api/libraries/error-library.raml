@@ -1,0 +1,132 @@
+#%RAML 1.0 Library
+
+usage: Common error response types and structures for the Master Data System API
+
+types:
+  ErrorResponse:
+    type: object
+    description: Standard error response structure for all API endpoints
+    properties:
+      error:
+        type: string
+        description: Error type identifier (e.g., ValidationError, AuthenticationError)
+        example: "ValidationError"
+      message:
+        type: string
+        description: Human-readable error description
+        example: "Invalid IDoc data provided"
+      correlationId:
+        type: string
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: Unique identifier for request correlation and tracing
+        example: "req-20240115-103045-abc123"
+      timestamp:
+        type: datetime
+        description: Error occurrence timestamp in ISO 8601 format
+        example: "2024-01-15T10:30:45.123Z"
+      details?:
+        type: ValidationErrors | SystemErrorDetails
+        description: Optional additional error details
+      
+  ValidationErrors:
+    type: array
+    description: Array of field-level validation errors
+    items:
+      type: ValidationError
+      
+  ValidationError:
+    type: object
+    description: Individual field validation error
+    properties:
+      field:
+        type: string
+        description: Name of the field that failed validation
+        example: "materialNumber"
+      message:
+        type: string
+        description: Field-specific error message
+        example: "Material number must be 10 characters long"
+      code?:
+        type: string
+        description: Optional error code for programmatic handling
+        example: "FIELD_LENGTH_INVALID"
+      value?:
+        type: string
+        description: Optional rejected value that caused the error
+        example: "MAT123"
+        
+  SystemErrorDetails:
+    type: object
+    description: System-level error details for internal server errors
+    properties:
+      incidentId?:
+        type: string
+        description: Optional incident identifier for support tracking
+        example: "INC-20240115-001234"
+      component?:
+        type: string
+        description: System component that generated the error
+        example: "SAP-Integration-Service"
+      retryAfter?:
+        type: integer
+        description: Suggested retry delay in seconds for transient errors
+        example: 30
+
+  # Specific error types for common scenarios
+  AuthenticationError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["AuthenticationError"]
+      message:
+        example: "Invalid or missing client credentials"
+        
+  AuthorizationError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["AuthorizationError"]
+      message:
+        example: "Insufficient permissions to access this resource"
+        
+  ValidationFailureError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["ValidationError"]
+      message:
+        example: "Request validation failed"
+      details:
+        type: ValidationErrors
+        
+  ResourceNotFoundError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["ResourceNotFound"]
+      message:
+        example: "The requested resource was not found"
+        
+  InternalServerError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["InternalServerError"]
+      message:
+        example: "An unexpected error occurred while processing the request"
+      details:
+        type: SystemErrorDetails
+        
+  ServiceUnavailableError:
+    type: ErrorResponse
+    properties:
+      error:
+        enum: ["ServiceUnavailable"]
+      message:
+        example: "The service is temporarily unavailable"
+      details:
+        type: SystemErrorDetails
+        properties:
+          retryAfter:
+            type: integer
+            required: true

@@ -1,0 +1,214 @@
+#%RAML 1.0 Library
+
+usage: Data types for Classification Master (CLFMAS) IDoc processing
+
+uses:
+  MatclfDataTypes: matclf-data-types.raml
+
+types:
+  ClfmasRequest:
+    type: object
+    description: Classification Master IDoc request structure
+    properties:
+      header:
+        type: MatclfDataTypes.IdocHeader
+        description: IDoc header information
+      controlRecord:
+        type: ClfmasControlRecord
+        description: Classification master control record
+      segments:
+        type: array
+        items: ClfmasSegment
+        description: Classification master data segments
+        minItems: 1
+        maxItems: 1000
+        
+  ClfmasResponse:
+    type: object
+    description: Classification Master IDoc response structure
+    properties:
+      status:
+        type: string
+        enum: [SUCCESS, WARNING, CREATED]
+        description: Processing status
+      message:
+        type: string
+        description: Human-readable processing result
+        example: "Classification master processed successfully"
+      correlationId:
+        type: string
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: Unique identifier for request correlation
+        example: "req-20240115-103045-abc123"
+      timestamp:
+        type: datetime
+        description: Processing completion timestamp
+        example: "2024-01-15T10:30:45.123Z"
+      processedRecords:
+        type: integer
+        description: Number of records processed
+        example: 3
+      data?:
+        type: ClfmasProcessingResult
+        description: Optional detailed processing results
+
+  ClfmasControlRecord:
+    type: object
+    description: CLFMAS IDoc control record
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1CLFMAS"]
+        description: Segment type identifier
+      changeIndicator:
+        type: string
+        enum: ["I", "U", "D"]
+        description: Change indicator (Insert, Update, Delete)
+        example: "I"
+      keyFields:
+        type: ClfmasKeyFields
+        description: Key fields for classification master
+        
+  ClfmasKeyFields:
+    type: object
+    description: Key fields for classification master
+    properties:
+      classType:
+        type: string
+        pattern: ^[0-9]{3}$
+        description: Classification type
+        example: "001"
+      className:
+        type: string
+        pattern: ^[A-Z0-9_]{1,18}$
+        description: Classification name
+        example: "MATERIAL_CLASS_01"
+      language:
+        type: string
+        pattern: ^[A-Z]{2}$
+        description: Language key
+        example: "EN"
+        
+  ClfmasSegment:
+    type: object
+    description: Classification master data segment
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1CLFMAS", "E1CLFMAS_TEXT", "E1CLFMAS_CHAR"]
+        description: Segment type
+      segmentData:
+        type: ClfmasSegmentData
+        description: Segment-specific data
+        
+  ClfmasSegmentData:
+    type: object
+    description: Classification master segment data
+    properties:
+      classType:
+        type: string
+        pattern: ^[0-9]{3}$
+        description: Classification type
+        example: "001"
+      className:
+        type: string
+        pattern: ^[A-Z0-9_]{1,18}$
+        description: Classification name
+        example: "MATERIAL_CLASS_01"
+      classDescription:
+        type: string
+        maxLength: 40
+        description: Classification description
+        example: "Material Classification Type 1"
+      language:
+        type: string
+        pattern: ^[A-Z]{2}$
+        description: Language key
+        example: "EN"
+      validFrom:
+        type: date-only
+        description: Valid from date
+        example: "2024-01-01"
+      validTo:
+        type: date-only
+        description: Valid to date
+        example: "2024-12-31"
+      status:
+        type: string
+        enum: ["A", "I"]
+        description: Status (Active, Inactive)
+        example: "A"
+      characteristics?:
+        type: array
+        items: ClfmasCharacteristic
+        description: Optional classification characteristics
+        
+  ClfmasCharacteristic:
+    type: object
+    description: Classification master characteristic
+    properties:
+      characteristicName:
+        type: string
+        pattern: ^[A-Z0-9_]{1,30}$
+        description: Characteristic name
+        example: "SIZE"
+      characteristicDataType:
+        type: string
+        enum: ["CHAR", "NUM", "DATE", "TIME"]
+        description: Characteristic data type
+        example: "CHAR"
+      characteristicLength:
+        type: integer
+        minimum: 1
+        maximum: 30
+        description: Characteristic length
+        example: 10
+      required:
+        type: boolean
+        description: Whether characteristic is required
+        example: false
+      allowedValues?:
+        type: array
+        items: string
+        description: Optional list of allowed values
+        example: ["SMALL", "MEDIUM", "LARGE"]
+      unit?:
+        type: string
+        pattern: ^[A-Z]{1,3}$
+        description: Optional unit of measure
+        example: "CM"
+        
+  ClfmasProcessingResult:
+    type: object
+    description: Detailed CLFMAS processing results
+    properties:
+      successfulRecords:
+        type: array
+        items: string
+        description: List of successfully processed classification names
+        example: ["MATERIAL_CLASS_01", "MATERIAL_CLASS_02"]
+      failedRecords:
+        type: array
+        items: ClfmasFailedRecord
+        description: List of failed records with error details
+      warnings?:
+        type: array
+        items: string
+        description: Optional processing warnings
+        
+  ClfmasFailedRecord:
+    type: object
+    description: Failed classification master record
+    properties:
+      className:
+        type: string
+        description: Classification name that failed processing
+        example: "MATERIAL_CLASS_03"
+      error:
+        type: string
+        description: Error description
+        example: "Invalid class type"
+      errorCode?:
+        type: string
+        description: Optional error code
+        example: "CLFMAS_001"

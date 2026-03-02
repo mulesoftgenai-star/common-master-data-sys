@@ -1,0 +1,307 @@
+#%RAML 1.0 Library
+
+usage: Data types for Address Master (ADRMAS) IDoc processing
+
+uses:
+  MatclfDataTypes: matclf-data-types.raml
+
+types:
+  AdrmasRequest:
+    type: object
+    description: Address Master IDoc request structure
+    properties:
+      header:
+        type: MatclfDataTypes.IdocHeader
+        description: IDoc header information
+      controlRecord:
+        type: AdrmasControlRecord
+        description: Address master control record
+      segments:
+        type: array
+        items: AdrmasSegment
+        description: Address master data segments
+        minItems: 1
+        maxItems: 1000
+        
+  AdrmasResponse:
+    type: object
+    description: Address Master IDoc response structure
+    properties:
+      status:
+        type: string
+        enum: [SUCCESS, WARNING, CREATED]
+        description: Processing status
+      message:
+        type: string
+        description: Human-readable processing result
+        example: "Address master processed successfully"
+      correlationId:
+        type: string
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: Unique identifier for request correlation
+        example: "req-20240115-103045-abc123"
+      timestamp:
+        type: datetime
+        description: Processing completion timestamp
+        example: "2024-01-15T10:30:45.123Z"
+      processedRecords:
+        type: integer
+        description: Number of records processed
+        example: 8
+      data?:
+        type: AdrmasProcessingResult
+        description: Optional detailed processing results
+
+  AdrmasControlRecord:
+    type: object
+    description: ADRMAS IDoc control record
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1ADRMAS"]
+        description: Segment type identifier
+      changeIndicator:
+        type: string
+        enum: ["I", "U", "D"]
+        description: Change indicator (Insert, Update, Delete)
+        example: "I"
+      keyFields:
+        type: AdrmasKeyFields
+        description: Key fields for address master
+        
+  AdrmasKeyFields:
+    type: object
+    description: Key fields for address master
+    properties:
+      addressNumber:
+        type: string
+        pattern: ^[0-9]{10}$
+        description: Address number (10-digit)
+        example: "0000012345"
+      addressVersion:
+        type: string
+        pattern: ^[0-9]{5}$
+        description: Address version number
+        example: "00001"
+        
+  AdrmasSegment:
+    type: object
+    description: Address master data segment
+    properties:
+      segmentType:
+        type: string
+        enum: ["E1ADRMAS", "E1ADRMAS_ADDR", "E1ADRMAS_COMM", "E1ADRMAS_TAX"]
+        description: Segment type
+      segmentData:
+        type: AdrmasSegmentData
+        description: Segment-specific data
+        
+  AdrmasSegmentData:
+    type: object
+    description: Address master segment data
+    properties:
+      addressNumber:
+        type: string
+        pattern: ^[0-9]{10}$
+        description: Address number
+        example: "0000012345"
+      addressVersion:
+        type: string
+        pattern: ^[0-9]{5}$
+        description: Address version number
+        example: "00001"
+      validFrom:
+        type: date-only
+        description: Valid from date
+        example: "2024-01-01"
+      validTo:
+        type: date-only
+        description: Valid to date
+        example: "2024-12-31"
+      addressType:
+        type: string
+        enum: ["1", "2", "3"]
+        description: Address type (1=Organization, 2=Person, 3=Group)
+        example: "1"
+      title?:
+        type: string
+        maxLength: 4
+        description: Optional title
+        example: "Mr."
+      name1:
+        type: string
+        maxLength: 40
+        description: Name 1 (Company name or Last name)
+        example: "ACME Corporation"
+      name2?:
+        type: string
+        maxLength: 40
+        description: Optional Name 2 (First name or additional company info)
+        example: "Manufacturing Division"
+      name3?:
+        type: string
+        maxLength: 40
+        description: Optional Name 3 (Middle name or department)
+        example: "Production Department"
+      name4?:
+        type: string
+        maxLength: 40
+        description: Optional Name 4 (Additional name info)
+        example: "Building A"
+      searchTerm1?:
+        type: string
+        maxLength: 20
+        description: Optional search term 1
+        example: "ACME"
+      searchTerm2?:
+        type: string
+        maxLength: 20
+        description: Optional search term 2
+        example: "CORP"
+      street?:
+        type: string
+        maxLength: 60
+        description: Optional street address
+        example: "123 Industrial Way"
+      streetNumber?:
+        type: string
+        maxLength: 10
+        description: Optional street number
+        example: "123"
+      district?:
+        type: string
+        maxLength: 40
+        description: Optional district
+        example: "Industrial District"
+      city:
+        type: string
+        maxLength: 40
+        description: City
+        example: "Springfield"
+      postalCode:
+        type: string
+        maxLength: 10
+        description: Postal code
+        example: "12345-6789"
+      region?:
+        type: string
+        pattern: ^[A-Z0-9]{1,3}$
+        description: Optional region code
+        example: "IL"
+      country:
+        type: string
+        pattern: ^[A-Z]{2}$
+        description: Country code (ISO 2-letter)
+        example: "US"
+      language?:
+        type: string
+        pattern: ^[A-Z]{2}$
+        description: Optional language code
+        example: "EN"
+      timeZone?:
+        type: string
+        maxLength: 6
+        description: Optional time zone
+        example: "UTC-6"
+      taxNumber1?:
+        type: string
+        maxLength: 20
+        description: Optional tax number 1
+        example: "TAX123456789"
+      taxNumber2?:
+        type: string
+        maxLength: 20
+        description: Optional tax number 2
+        example: "VAT987654321"
+      communicationData?:
+        type: array
+        items: AdrmasCommData
+        description: Optional communication data
+        
+  AdrmasCommData:
+    type: object
+    description: Address communication data
+    properties:
+      communicationType:
+        type: string
+        enum: ["TEL", "FAX", "EMAIL", "WEB", "MOB"]
+        description: Communication type
+        example: "EMAIL"
+      communicationNumber:
+        type: string
+        maxLength: 30
+        description: Communication number/address
+        example: "contact@acme.com"
+      extension?:
+        type: string
+        maxLength: 10
+        description: Optional extension
+        example: "1234"
+      countryCode?:
+        type: string
+        pattern: ^[0-9]{1,3}$
+        description: Optional country code for phone numbers
+        example: "1"
+      preferred:
+        type: boolean
+        description: Whether this is the preferred communication method
+        example: true
+        
+  AdrmasProcessingResult:
+    type: object
+    description: Detailed ADRMAS processing results
+    properties:
+      successfulRecords:
+        type: array
+        items: string
+        description: List of successfully processed address numbers
+        example: ["0000012345", "0000012346"]
+      failedRecords:
+        type: array
+        items: AdrmasFailedRecord
+        description: List of failed records with error details
+      warnings?:
+        type: array
+        items: string
+        description: Optional processing warnings
+      addressStatistics:
+        type: AdrmasStatistics
+        description: Address processing statistics
+        
+  AdrmasStatistics:
+    type: object
+    description: Address processing statistics
+    properties:
+      totalAddresses:
+        type: integer
+        description: Total number of addresses processed
+        example: 10
+      organizationAddresses:
+        type: integer
+        description: Number of organization addresses
+        example: 7
+      personAddresses:
+        type: integer
+        description: Number of person addresses
+        example: 3
+      addressesWithCommunication:
+        type: integer
+        description: Number of addresses with communication data
+        example: 8
+        
+  AdrmasFailedRecord:
+    type: object
+    description: Failed address master record
+    properties:
+      addressNumber:
+        type: string
+        description: Address number that failed processing
+        example: "0000012347"
+      error:
+        type: string
+        description: Error description
+        example: "Invalid country code"
+      errorCode?:
+        type: string
+        description: Optional error code
+        example: "ADRMAS_001"

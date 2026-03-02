@@ -1,0 +1,57 @@
+{
+  "header": {
+    "idocNumber": "0000000001234569",
+    "messageType": "BOMMAT",
+    "senderPort": "SAPCLNT100",
+    "receiverPort": "MULESOFT_SYS",
+    "createdDate": "2024-01-15",
+    "createdTime": "10:40:15"
+  },
+  "controlRecord": {
+    "segmentType": "E1BOMMAT",
+    "changeIndicator": "I",
+    "keyFields": {
+      "materialNumber": "FIN000001234567",
+      "plant": "P001",
+      "bomUsage": "1"
+    }
+  },
+  "segments": [
+    {
+      "segmentType": "E1BOMMAT",
+      "segmentData": {
+        "materialNumber": "FIN000001234567",
+        "plant": "P001",
+        "bomUsage": "1",
+        "bomAlternative": "01",
+        "validFrom": "2024-01-01",
+        "validTo": "2024-12-31",
+        "status": "A",
+        "baseQuantity": 1.0,
+        "baseUnit": "EA",
+        "items": [
+          {
+            "itemNumber": "0010",
+            "componentMaterial": "COMP00001234567",
+            "componentQuantity": 2.5,
+            "componentUnit": "KG",
+            "validFrom": "2024-01-01",
+            "validTo": "2024-12-31",
+            "operation": "0010",
+            "scrapPercentage": 5.0,
+            "componentType": "L"
+          },
+          {
+            "itemNumber": "0020",
+            "componentMaterial": "COMP00001234568",
+            "componentQuantity": 1.0,
+            "componentUnit": "EA",
+            "validFrom": "2024-01-01",
+            "validTo": "2024-12-31",
+            "componentType": "L"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Development Environment Configuration
+
+http:
+  listener:
+    host: "localhostETTGT755"
+    port: "8081"
+
+# Anypoint MQ Configuration - DEV
+anypoint:
+  mq:
+    url: "https://mq-us-east-1.anypoint.mulesoft.com/api/v1"
+    clientId: "dev123"
+    clientSecret: "dev123"
+    
+# Queue Names - DEV Environment
+queue:
+  names:
+    matclf:
+      primary: "common-master-data-sys-matclf-amq-dev"
+      dlq: "common-master-data-sys-matclf-dlq-dev"
+    clfmas:
+      primary: "common-master-data-sys-clfmas-amq-dev"
+      dlq: "common-master-data-sys-clfmas-dlq-dev"
+    bommat:
+      primary: "common-master-data-sys-bommat-amq-dev"
+      dlq: "common-master-data-sys-bommat-dlq-dev"
+    adrmas:
+      primary: "common-master-data-sys-adrmas-amq-dev"
+      dlq: "common-master-data-sys-adrmas-dlq-dev"
+
+# Target System - DEV
+target:
+  system:
+    baseUri: "https://postman-echo.com"
+
+# Logging - DEV
+logging:
+  level: "DEBUG"
+
+# Scheduler Configuration - DEV
+scheduler:
+  dlq:
+    frequency: "300000" # 5 minutes
+    startDelay: "60000" # 1 minute

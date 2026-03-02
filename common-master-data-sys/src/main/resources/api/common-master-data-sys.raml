@@ -1,0 +1,233 @@
+#%RAML 1.0
+title: Common Master Data System API
+version: v1.0
+baseUri: https://api.company.com/master-data/{version}
+protocols: [HTTPS]
+mediaType: application/json
+
+documentation:
+  - title: API Overview
+    content: |
+      System API for handling SAP IDoc integrations for master data synchronization.
+      This API follows API-led connectivity patterns and provides secure, reliable 
+      endpoints for processing various IDoc types including Material Classification,
+      Classification Master, Bill of Materials, and Address Master data.
+
+uses:
+  CommonTraits: traits/common-traits.raml
+  CommonResourceTypes: resourceTypes/common-resource-types.raml
+  ErrorLibrary: libraries/error-library.raml
+  MatclfDataTypes: dataTypes/matclf-data-types.raml
+  ClfmasDataTypes: dataTypes/clfmas-data-types.raml
+  BommatDataTypes: dataTypes/bommat-data-types.raml
+  AdrmasDataTypes: dataTypes/adrmas-data-types.raml
+
+types:
+  CorrelationId:
+    type: string
+    pattern: ^[a-zA-Z0-9\-_]{8,50}$
+    description: Unique identifier for request correlation and tracing
+  ClientId:
+    type: string
+    pattern: ^[a-zA-Z0-9\-_]{3,50}$
+    description: Client application identifier
+
+/matclf:
+  displayName: Material Classification IDoc
+  description: Endpoint for processing Material Classification IDoc data
+  type: CommonResourceTypes.IdocResource
+  is: [CommonTraits.ClientIdRequired, CommonTraits.CorrelationId, CommonTraits.Traceable]
+  post:
+    displayName: Process Material Classification IDoc
+    description: Processes incoming Material Classification IDoc and returns processing status
+    body:
+      application/json:
+        type: MatclfDataTypes.MatclfRequest
+        example: !include examples/matclf-request-example.json
+    responses:
+      200:
+        description: IDoc processed successfully
+        body:
+          application/json:
+            type: MatclfDataTypes.MatclfResponse
+            example: !include examples/matclf-response-example.json
+      201:
+        description: IDoc created successfully
+        body:
+          application/json:
+            type: MatclfDataTypes.MatclfResponse
+            example: !include examples/matclf-created-response-example.json
+      400:
+        description: Bad request - Invalid IDoc data
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-400-example.json
+      401:
+        description: Unauthorized - Invalid or missing client credentials
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-401-example.json
+      404:
+        description: Resource not found
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-404-example.json
+      500:
+        description: Internal server error
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-500-example.json
+
+/clfmas:
+  displayName: Classification Master IDoc
+  description: Endpoint for processing Classification Master IDoc data
+  type: CommonResourceTypes.IdocResource
+  is: [CommonTraits.ClientIdRequired, CommonTraits.CorrelationId, CommonTraits.Traceable]
+  post:
+    displayName: Process Classification Master IDoc
+    description: Processes incoming Classification Master IDoc and returns processing status
+    body:
+      application/json:
+        type: ClfmasDataTypes.ClfmasRequest
+        example: !include examples/clfmas-request-example.json
+    responses:
+      200:
+        description: IDoc processed successfully
+        body:
+          application/json:
+            type: ClfmasDataTypes.ClfmasResponse
+            example: !include examples/clfmas-response-example.json
+      201:
+        description: IDoc created successfully
+        body:
+          application/json:
+            type: ClfmasDataTypes.ClfmasResponse
+            example: !include examples/clfmas-created-response-example.json
+      400:
+        description: Bad request - Invalid IDoc data
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-400-example.json
+      401:
+        description: Unauthorized - Invalid or missing client credentials
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-401-example.json
+      404:
+        description: Resource not found
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-404-example.json
+      500:
+        description: Internal server error
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-500-example.json
+
+/bommat:
+  displayName: Bill of Material IDoc
+  description: Endpoint for processing Bill of Material IDoc data
+  type: CommonResourceTypes.IdocResource
+  is: [CommonTraits.ClientIdRequired, CommonTraits.CorrelationId, CommonTraits.Traceable]
+  post:
+    displayName: Process Bill of Material IDoc
+    description: Processes incoming Bill of Material IDoc and returns processing status
+    body:
+      application/json:
+        type: BommatDataTypes.BommatRequest
+        example: !include examples/bommat-request-example.json
+    responses:
+      200:
+        description: IDoc processed successfully
+        body:
+          application/json:
+            type: BommatDataTypes.BommatResponse
+            example: !include examples/bommat-response-example.json
+      201:
+        description: IDoc created successfully
+        body:
+          application/json:
+            type: BommatDataTypes.BommatResponse
+            example: !include examples/bommat-created-response-example.json
+      400:
+        description: Bad request - Invalid IDoc data
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-400-example.json
+      401:
+        description: Unauthorized - Invalid or missing client credentials
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-401-example.json
+      404:
+        description: Resource not found
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-404-example.json
+      500:
+        description: Internal server error
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-500-example.json
+
+/adrmas:
+  displayName: Address Master IDoc
+  description: Endpoint for processing Address Master IDoc data
+  type: CommonResourceTypes.IdocResource
+  is: [CommonTraits.ClientIdRequired, CommonTraits.CorrelationId, CommonTraits.Traceable]
+  post:
+    displayName: Process Address Master IDoc
+    description: Processes incoming Address Master IDoc and returns processing status
+    body:
+      application/json:
+        type: AdrmasDataTypes.AdrmasRequest
+        example: !include examples/adrmas-request-example.json
+    responses:
+      200:
+        description: IDoc processed successfully
+        body:
+          application/json:
+            type: AdrmasDataTypes.AdrmasResponse
+            example: !include examples/adrmas-response-example.json
+      201:
+        description: IDoc created successfully
+        body:
+          application/json:
+            type: AdrmasDataTypes.AdrmasResponse
+            example: !include examples/adrmas-created-response-example.json
+      400:
+        description: Bad request - Invalid IDoc data
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-400-example.json
+      401:
+        description: Unauthorized - Invalid or missing client credentials
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-401-example.json
+      404:
+        description: Resource not found
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-404-example.json
+      500:
+        description: Internal server error
+        body:
+          application/json:
+            type: ErrorLibrary.ErrorResponse
+            example: !include examples/error-500-example.json

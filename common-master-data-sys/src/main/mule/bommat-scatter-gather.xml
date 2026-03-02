@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:scatter-gather="http://www.mulesoft.org/schema/mule/scatter-gather"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/scatter-gather http://www.mulesoft.org/schema/mule/scatter-gather/current/mule-scatter-gather.xsd">
+
+	<!-- BOMMAT Scatter-Gather Processing Flow -->
+	<flow name="bommat-scatter-gather-flow" doc:id="bommat-scatter-gather-flow">
+		<logger level="INFO" doc:name="Log Scatter-Gather Start" doc:id="sg-log-start" 
+			message='#["[BOMMAT-SCATTER-GATHER] Starting parallel processing - CorrelationId: " ++ vars.correlationId ++ " - MaterialNumber: " ++ payload.materialNumber ++ " - Plant: " ++ payload.plant]'/>
+		
+		<!-- Extract key data for processing -->
+		<set-variable value="#[payload.materialNumber]" doc:name="Set Material Number" doc:id="sg-set-material-number" variableName="materialNumber"/>
+		<set-variable value="#[payload.plant]" doc:name="Set Plant" doc:id="sg-set-plant" variableName="plant"/>
+		<set-variable value="#[payload.bomUsage]" doc:name="Set BOM Usage" doc:id="sg-set-bom-usage" variableName="bomUsage"/>
+		<set-variable value="#[payload.items]" doc:name="Set Items Array" doc:id="sg-set-items" variableName="items"/>
+		<set-variable value="#[now()]" doc:name="Set Processing Start Time" doc:id="sg-set-start-time" variableName="processingStartTime"/>
+		
+		<logger level="INFO" doc:name="Log Processing Details" doc:id="sg-log-details" 
+			message='#["[BOMMAT-SCATTER-GATHER] Processing details - MaterialNumber: " ++ vars.materialNumber ++ " - Plant: " ++ vars.plant ++ " - BOMUsage: " ++ vars.bomUsage ++ " - Items count: " ++ sizeOf(vars.items) ++ " - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<!-- Scatter-Gather with 3 parallel routes -->
+		<scatter-gather doc:name="Scatter-Gather BOM Processing" doc:id="bommat-scatter-gather" 
+			timeout="${scatterGather.bommat.timeout}" 
+			maxConcurrency="${scatterGather.bommat.maxConcurrency}">
+			
+			<!-- Route 1: Inventory Validation -->
+			<route doc:id="inventory-validation-route">
+				<logger level="INFO" doc:name="Log Inventory Route Start" doc:id="inventory-route-log-start" 
+					message='#["[BOMMAT-SG-INVENTORY] Starting inventory validation - MaterialNumber: " ++ vars.materialNumber ++ " - CorrelationId: " ++ vars.correlationId]'/>
+				
+				<!-- Prepare inventory validation payload -->
+				<ee:transform doc:name="Transform for Inventory Validation" doc:id="inventory-transform">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	validationType: "INVENTORY",
+	materialNumber: vars.materialNumber,
+	plant: vars.plant,
+	bomUsage: vars.bomUsage,
+	componentMaterials: vars.items map ((item, index) -> {
+		materialNumber: item.componentMaterial,
+		quantity: item.componentQuantity,
+		unit: item.unit default "EA",
+		requiredDate: item.requiredDate default now()
+	}),
+	validationContext: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		requestedAt: now()
+	}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				
+				<try doc:name="Try Inventory Validation with Retry" doc:id="inventory-try-retry">
+					<until-successful maxRetries="${scatterGather.bommat.retryPolicy.maxAttempts}" 
+						millisBetweenRetries="${scatterGather.bommat.retryPolicy.delay}" 
+						doc:name="Until Successful Inventory Call" doc:id="inventory-until-successful">
+						
+						<http:request method="POST" doc:name="Call Inventory Validation Service" doc:id="inventory-http-request" 
+							config-ref="HTTP_ScatterGather_Inventory_config" 
+							path="${scatterGather.bommat.routes.inventory.path}"
+							responseTimeout="${scatterGather.bommat.timeout}">
+							<http:headers><![CDATA[#[{
+								"X-Correlation-ID": vars.correlationId,
+								"X-Client-ID": vars.clientId,
+								"X-Material-Number": vars.materialNumber,
+								"X-Route-Type": "INVENTORY_VALIDATION"
+							}]]]></http:headers>
+						</http:request>
+					</until-successful>
+					
+					<logger level="INFO" doc:name="Log Inventory Success" doc:id="inventory-success-log" 
+						message='#["[BOMMAT-SG-INVENTORY] Inventory validation successful - MaterialNumber: " ++ vars.materialNumber ++ " - StatusCode: " ++ attributes.statusCode ++ " - CorrelationId: " ++ vars.correlationId]'/>
+					
+					<!-- Transform successful inventory response -->
+					<ee:transform doc:name="Transform Inventory Success Response" doc:id="inventory-success-transform">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	routeName: "INVENTORY_VALIDATION",
+	status: "SUCCESS",
+	materialNumber: vars.materialNumber,
+	statusCode: attributes.statusCode,
+	responseBody: payload,
+	processedAt: now(),
+	inventoryStatus: "AVAILABLE", // Simulate inventory check result
+	availableQuantity: 1000,
+	reservedQuantity: 200
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					
+					<error-handler>
+						<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Inventory Failure" doc:id="inventory-error-continue" type="ANY">
+							<logger level="ERROR" doc:name="Log Inventory Error" doc:id="inventory-error-log" 
+								message='#["[BOMMAT-SG-INVENTORY] Inventory validation failed - MaterialNumber: " ++ vars.materialNumber ++ " - Error: " ++ error.description ++ " - CorrelationId: " ++ vars.correlationId]'/>
+							
+							<!-- Transform failed inventory response -->
+							<ee:transform doc:name="Transform Inventory Error Response" doc:id="inventory-error-transform">
+								<ee:message>
+									<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	routeName: "INVENTORY_VALIDATION",
+	status: "FAILED",
+	materialNumber: vars.materialNumber,
+	statusCode: 0,
+	errorDescription: error.description,
+	processedAt: now(),
+	inventoryStatus: "ERROR"
+}]]></ee:set-payload>
+								</ee:message>
+							</ee:transform>
+						</on-error-continue>
+					</error-handler>
+				</try>
+			</route>
+			
+			<!-- Route 2: Cost Calculation -->
+			<route doc:id="cost-calculation-route">
+				<logger level="INFO" doc:name="Log Cost Route Start" doc:id="cost-route-log-start" 
+					message='#["[BOMMAT-SG-COST] Starting cost calculation - MaterialNumber: " ++ vars.materialNumber ++ " - CorrelationId: " ++ vars.correlationId]'/>
+				
+				<!-- Calculate total cost -->
+				<ee:transform doc:name="Calculate Total Cost" doc:id="cost-calculation-transform">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+
+// Cost calculation logic
+var costFactor = 12.50
+var totalCost = sum(vars.items map ((item) -> 
+	(item.componentQuantity default 1) * costFactor
+))
+---
+{
+	calculationType: "COST_CALCULATION",
+	materialNumber: vars.materialNumber,
+	plant: vars.plant,
+	bomUsage: vars.bomUsage,
+	costCalculation: {
+		costFactor: costFactor,
+		totalComponents: sizeOf(vars.items),
+		componentCosts: vars.items map ((item, index) -> {
+			componentMaterial: item.componentMaterial,
+			quantity: item.componentQuantity default 1,
+			unitCost: costFactor,
+			totalCost: (item.componentQuantity default 1) * costFactor
+		}),
+		totalCost: totalCost,
+		currency: "USD"
+	},
+	calculationContext: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		calculatedAt: now()
+	}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				
+				<try doc:name="Try Cost Calculation with Retry" doc:id="cost-try-retry">
+					<until-successful maxRetries="${scatterGather.bommat.retryPolicy.maxAttempts}" 
+						millisBetweenRetries="${scatterGather.bommat.retryPolicy.delay}" 
+						doc:name="Until Successful Cost Call" doc:id="cost-until-successful">
+						
+						<http:request method="POST" doc:name="Call Cost Calculation Service" doc:id="cost-http-request" 
+							config-ref="HTTP_ScatterGather_Cost_config" 
+							path="${scatterGather.bommat.routes.costCalculation.path}"
+							responseTimeout="${scatterGather.bommat.timeout}">
+							<http:headers><![CDATA[#[{
+								"X-Correlation-ID": vars.correlationId,
+								"X-Client-ID": vars.clientId,
+								"X-Material-Number": vars.materialNumber,
+								"X-Route-Type": "COST_CALCULATION"
+							}]]]></http:headers>
+						</http:request>
+					</until-successful>
+					
+					<logger level="INFO" doc:name="Log Cost Success" doc:id="cost-success-log" 
+						message='#["[BOMMAT-SG-COST] Cost calculation successful - MaterialNumber: " ++ vars.materialNumber ++ " - StatusCode: " ++ attributes.statusCode ++ " - CorrelationId: " ++ vars.correlationId]'/>
+					
+					<!-- Transform successful cost response -->
+					<ee:transform doc:name="Transform Cost Success Response" doc:id="cost-success-transform">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+
+// Extract original cost calculation from request
+var originalCalculation = payload.json.costCalculation
+---
+{
+	routeName: "COST_CALCULATION",
+	status: "SUCCESS",
+	materialNumber: vars.materialNumber,
+	statusCode: attributes.statusCode,
+	responseBody: payload,
+	processedAt: now(),
+	costSummary: {
+		totalCost: originalCalculation.totalCost,
+		currency: originalCalculation.currency,
+		componentCount: originalCalculation.totalComponents,
+		calculationMethod: "COMPONENT_QUANTITY_X_COST_FACTOR"
+	}
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					
+					<error-handler>
+						<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Cost Failure" doc:id="cost-error-continue" type="ANY">
+							<logger level="ERROR" doc:name="Log Cost Error" doc:id="cost-error-log" 
+								message='#["[BOMMAT-SG-COST] Cost calculation failed - MaterialNumber: " ++ vars.materialNumber ++ " - Error: " ++ error.description ++ " - CorrelationId: " ++ vars.correlationId]'/>
+							
+							<!-- Transform failed cost response -->
+							<ee:transform doc:name="Transform Cost Error Response" doc:id="cost-error-transform">
+								<ee:message>
+									<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	routeName: "COST_CALCULATION",
+	status: "FAILED",
+	materialNumber: vars.materialNumber,
+	statusCode: 0,
+	errorDescription: error.description,
+	processedAt: now(),
+	costSummary: {
+		totalCost: 0,
+		currency: "USD",
+		calculationStatus: "ERROR"
+	}
+}]]></ee:set-payload>
+								</ee:message>
+							</ee:transform>
+						</on-error-continue>
+					</error-handler>
+				</try>
+			</route>
+			
+			<!-- Route 3: Compliance Check -->
+			<route doc:id="compliance-check-route">
+				<logger level="INFO" doc:name="Log Compliance Route Start" doc:id="compliance-route-log-start" 
+					message='#["[BOMMAT-SG-COMPLIANCE] Starting compliance check - MaterialNumber: " ++ vars.materialNumber ++ " - CorrelationId: " ++ vars.correlationId]'/>
+				
+				<!-- Prepare compliance check payload -->
+				<ee:transform doc:name="Transform for Compliance Check" doc:id="compliance-transform">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+
+// Compliance validation logic
+var scrapPercentage = payload.scrapPercentage default 5.0
+var validFrom = payload.validFrom default "2026-01-01"
+var validTo = payload.validTo default "2026-12-31"
+var isScrapCompliant = scrapPercentage < 10.0
+var isValidityCompliant = validFrom < validTo
+var overallCompliance = isScrapCompliant and isValidityCompliant
+---
+{
+	checkType: "COMPLIANCE_CHECK",
+	materialNumber: vars.materialNumber,
+	plant: vars.plant,
+	bomUsage: vars.bomUsage,
+	complianceChecks: {
+		scrapPercentageCheck: {
+			value: scrapPercentage,
+			threshold: 10.0,
+			compliant: isScrapCompliant,
+			rule: "SCRAP_PERCENTAGE_LESS_THAN_10_PERCENT"
+		},
+		validityDateCheck: {
+			validFrom: validFrom,
+			validTo: validTo,
+			compliant: isValidityCompliant,
+			rule: "VALID_FROM_MUST_BE_BEFORE_VALID_TO"
+		},
+		overallCompliance: overallCompliance
+	},
+	complianceContext: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		checkedAt: now()
+	}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+				
+				<try doc:name="Try Compliance Check with Retry" doc:id="compliance-try-retry">
+					<until-successful maxRetries="${scatterGather.bommat.retryPolicy.maxAttempts}" 
+						millisBetweenRetries="${scatterGather.bommat.retryPolicy.delay}" 
+						doc:name="Until Successful Compliance Call" doc:id="compliance-until-successful">
+						
+						<http:request method="POST" doc:name="Call Compliance Check Service" doc:id="compliance-http-request" 
+							config-ref="HTTP_ScatterGather_Compliance_config" 
+							path="${scatterGather.bommat.routes.compliance.path}"
+							responseTimeout="${scatterGather.bommat.timeout}">
+							<http:headers><![CDATA[#[{
+								"X-Correlation-ID": vars.correlationId,
+								"X-Client-ID": vars.clientId,
+								"X-Material-Number": vars.materialNumber,
+								"X-Route-Type": "COMPLIANCE_CHECK"
+							}]]]></http:headers>
+						</http:request>
+					</until-successful>
+					
+					<logger level="INFO" doc:name="Log Compliance Success" doc:id="compliance-success-log" 
+						message='#["[BOMMAT-SG-COMPLIANCE] Compliance check successful - MaterialNumber: " ++ vars.materialNumber ++ " - StatusCode: " ++ attributes.statusCode ++ " - CorrelationId: " ++ vars.correlationId]'/>
+					
+					<!-- Transform successful compliance response -->
+					<ee:transform doc:name="Transform Compliance Success Response" doc:id="compliance-success-transform">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+
+// Extract original compliance check from request
+var originalCheck = payload.json.complianceChecks
+---
+{
+	routeName: "COMPLIANCE_CHECK",
+	status: "SUCCESS",
+	materialNumber: vars.materialNumber,
+	statusCode: attributes.statusCode,
+	responseBody: payload,
+	processedAt: now(),
+	complianceStatus: if (originalCheck.overallCompliance == true) "COMPLIANT" else "NON_COMPLIANT",
+	complianceDetails: {
+		scrapPercentageCompliant: originalCheck.scrapPercentageCheck.compliant,
+		validityDateCompliant: originalCheck.validityDateCheck.compliant,
+		overallCompliant: originalCheck.overallCompliance
+	}
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					
+					<error-handler>
+						<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue - Compliance Failure" doc:id="compliance-error-continue" type="ANY">
+							<logger level="ERROR" doc:name="Log Compliance Error" doc:id="compliance-error-log" 
+								message='#["[BOMMAT-SG-COMPLIANCE] Compliance check failed - MaterialNumber: " ++ vars.materialNumber ++ " - Error: " ++ error.description ++ " - CorrelationId: " ++ vars.correlationId]'/>
+							
+							<!-- Transform failed compliance response -->
+							<ee:transform doc:name="Transform Compliance Error Response" doc:id="compliance-error-transform">
+								<ee:message>
+									<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	routeName: "COMPLIANCE_CHECK",
+	status: "FAILED",
+	materialNumber: vars.materialNumber,
+	statusCode: 0,
+	errorDescription: error.description,
+	processedAt: now(),
+	complianceStatus: "ERROR"
+}]]></ee:set-payload>
+								</ee:message>
+							</ee:transform>
+						</on-error-continue>
+					</error-handler>
+				</try>
+			</route>
+			
+		</scatter-gather>
+		
+		<!-- Aggregate Scatter-Gather Results -->
+		<logger level="INFO" doc:name="Log Aggregation Start" doc:id="sg-log-aggregation" 
+			message='#["[BOMMAT-SCATTER-GATHER] Aggregating results from all routes - CorrelationId: " ++ vars.correlationId ++ " - MaterialNumber: " ++ vars.materialNumber]'/>
+		
+		<!-- Aggregate all route responses -->
+		<ee:transform doc:name="Aggregate Scatter-Gather Responses" doc:id="sg-aggregate-transform">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+
+// Extract results from scatter-gather payload
+var inventoryResult = payload[0]
+var costResult = payload[1] default null
+var complianceResult = payload[2] default null
+
+// Determine overall status
+var successfulRoutes = payload filter ($.status == "SUCCESS")
+var failedRoutes = payload filter ($.status == "FAILED")
+var overallStatus = if (sizeOf(failedRoutes) == 0) "SUCCESS" 
+					else if (sizeOf(successfulRoutes) > 0) "PARTIAL_SUCCESS"
+					else "FAILED"
+---
+{
+	scatterGatherResults: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		materialNumber: vars.materialNumber,
+		plant: vars.plant,
+		bomUsage: vars.bomUsage,
+		processedAt: vars.processingStartTime,
+		completedAt: now(),
+		processingDuration: now() - vars.processingStartTime,
+		overallStatus: overallStatus,
+		routeResults: {
+			totalRoutes: 3,
+			successfulRoutes: sizeOf(successfulRoutes),
+			failedRoutes: sizeOf(failedRoutes)
+		},
+		inventoryStatus: inventoryResult.inventoryStatus default "ERROR",
+		costSummary: if (costResult != null) costResult.costSummary.totalCost default 0 else 0,
+		complianceStatus: if (complianceResult != null) complianceResult.complianceStatus default "ERROR" else "ERROR",
+		routeDetails: payload map ((route, index) -> {
+			routeName: route.routeName,
+			status: route.status,
+			statusCode: route.statusCode default 0,
+			processedAt: route.processedAt,
+			errorDescription: route.errorDescription default null
+		})
+	}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		
+		<logger level="INFO" doc:name="Log Scatter-Gather Complete" doc:id="sg-log-complete" 
+			message='#["[BOMMAT-SCATTER-GATHER] Processing completed - MaterialNumber: " ++ vars.materialNumber ++ " - OverallStatus: " ++ payload.scatterGatherResults.overallStatus ++ " - Success Rate: " ++ (payload.scatterGatherResults.routeResults.successfulRoutes / payload.scatterGatherResults.routeResults.totalRoutes * 100) ++ "% - CorrelationId: " ++ vars.correlationId]'/>
+		
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate - Scatter-Gather Failure" doc:id="sg-error-propagate">
+				<logger level="ERROR" doc:name="Log Scatter-Gather Error" doc:id="sg-error-log" 
+					message='#["[BOMMAT-SCATTER-GATHER] Critical error in scatter-gather processing - MaterialNumber: " ++ vars.materialNumber ++ " - Error: " ++ error.description ++ " - CorrelationId: " ++ vars.correlationId]'/>
+				
+				<ee:transform doc:name="Transform Critical Error Response" doc:id="sg-critical-error-transform">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	scatterGatherResults: {
+		correlationId: vars.correlationId,
+		clientId: vars.clientId,
+		materialNumber: vars.materialNumber,
+		plant: vars.plant,
+		overallStatus: "CRITICAL_FAILURE",
+		errorDescription: error.description,
+		processedAt: vars.processingStartTime,
+		failedAt: now()
+	}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+
+</mule>

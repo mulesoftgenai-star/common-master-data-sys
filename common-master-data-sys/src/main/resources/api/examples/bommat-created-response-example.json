@@ -1,0 +1,22 @@
+{
+  "status": "CREATED",
+  "message": "Bill of material created successfully",
+  "correlationId": "req-20240115-104015-ghi456",
+  "timestamp": "2024-01-15T10:40:18.789Z",
+  "resourceId": "bommat-FIN000001234567",
+  "processedRecords": 1,
+  "data": {
+    "successfulRecords": [
+      "FIN000001234567"
+    ],
+    "failedRecords": [],
+    "warnings": [
+      "Component COMP00001234567 scrap percentage is higher than recommended"
+    ],
+    "bomStatistics": {
+      "totalBoms": 1,
+      "totalComponents": 2,
+      "averageComponentsPerBom": 2.0
+    }
+  }
+}

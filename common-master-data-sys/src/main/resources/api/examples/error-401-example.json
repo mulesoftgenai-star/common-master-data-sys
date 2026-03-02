@@ -1,0 +1,6 @@
+{
+  "error": "AuthenticationError",
+  "message": "Invalid or missing client credentials",
+  "correlationId": "req-20240115-103045-abc123",
+  "timestamp": "2024-01-15T10:30:45.123Z"
+}

@@ -1,0 +1,10 @@
+{
+  "error": "InternalServerError",
+  "message": "An unexpected error occurred while processing the request",
+  "correlationId": "req-20240115-103045-abc123",
+  "timestamp": "2024-01-15T10:30:45.123Z",
+  "details": {
+    "incidentId": "INC-20240115-001234",
+    "component": "SAP-Integration-Service"
+  }
+}

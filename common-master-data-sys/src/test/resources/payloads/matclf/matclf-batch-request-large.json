@@ -1,0 +1,98 @@
+{
+  "messageType": "MATCLF",
+  "correlationId": "matclf-large-test-001",
+  "clientId": "MUNIT-TEST-CLIENT",
+  "timestamp": "2026-03-02T12:40:00Z",
+  "segments": [
+    {
+      "materialNumber": "MAT001",
+      "classType": "001",
+      "className": "Chemical Properties",
+      "characteristics": [
+        {"name": "PH_LEVEL", "value": "7.2", "unit": "pH"},
+        {"name": "VISCOSITY", "value": "150", "unit": "cP"}
+      ]
+    },
+    {
+      "materialNumber": "MAT002",
+      "classType": "002",
+      "className": "Physical Properties",
+      "characteristics": [
+        {"name": "DENSITY", "value": "1.25", "unit": "g/cm3"},
+        {"name": "MELTING_POINT", "value": "85", "unit": "°C"}
+      ]
+    },
+    {
+      "materialNumber": "MAT003",
+      "classType": "003",
+      "className": "Quality Control",
+      "characteristics": [
+        {"name": "PURITY", "value": "99.5", "unit": "%"},
+        {"name": "SHELF_LIFE", "value": "24", "unit": "months"}
+      ]
+    },
+    {
+      "materialNumber": "MAT004",
+      "classType": "004",
+      "className": "Safety Properties",
+      "characteristics": [
+        {"name": "FLASH_POINT", "value": "120", "unit": "°C"},
+        {"name": "TOXICITY_LEVEL", "value": "LOW", "unit": ""}
+      ]
+    },
+    {
+      "materialNumber": "MAT005",
+      "classType": "005",
+      "className": "Environmental Properties",
+      "characteristics": [
+        {"name": "BIODEGRADABLE", "value": "YES", "unit": ""},
+        {"name": "CARBON_FOOTPRINT", "value": "2.5", "unit": "kg CO2/kg"}
+      ]
+    },
+    {
+      "materialNumber": "MAT006",
+      "classType": "006",
+      "className": "Manufacturing Properties",
+      "characteristics": [
+        {"name": "BATCH_SIZE", "value": "1000", "unit": "kg"},
+        {"name": "PRODUCTION_TIME", "value": "4", "unit": "hours"}
+      ]
+    },
+    {
+      "materialNumber": "MAT007",
+      "classType": "007",
+      "className": "Storage Properties",
+      "characteristics": [
+        {"name": "STORAGE_TEMP", "value": "15-25", "unit": "°C"},
+        {"name": "HUMIDITY_RANGE", "value": "30-60", "unit": "%"}
+      ]
+    },
+    {
+      "materialNumber": "MAT008",
+      "classType": "008",
+      "className": "Transport Properties",
+      "characteristics": [
+        {"name": "HAZMAT_CLASS", "value": "3", "unit": ""},
+        {"name": "PACKAGE_GROUP", "value": "II", "unit": ""}
+      ]
+    },
+    {
+      "materialNumber": "MAT009",
+      "classType": "009",
+      "className": "Regulatory Properties",
+      "characteristics": [
+        {"name": "CAS_NUMBER", "value": "123-45-6", "unit": ""},
+        {"name": "REACH_REGISTERED", "value": "YES", "unit": ""}
+      ]
+    },
+    {
+      "materialNumber": "MAT010",
+      "classType": "010",
+      "className": "Economic Properties",
+      "characteristics": [
+        {"name": "COST_PER_KG", "value": "15.50", "unit": "EUR"},
+        {"name": "MARKET_AVAILABILITY", "value": "HIGH", "unit": ""}
+      ]
+    }
+  ]
+}

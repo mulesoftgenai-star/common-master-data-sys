@@ -1,0 +1,64 @@
+#%RAML 1.0 Library
+
+usage: Common traits for the Master Data System API
+
+traits:
+  ClientIdRequired:
+    description: Enforces the presence of client-id header for API authentication
+    headers:
+      client-id:
+        displayName: Client ID
+        type: string
+        required: true
+        pattern: ^[a-zA-Z0-9\-_]{3,50}$
+        description: |
+          Unique identifier for the client application making the request.
+          This is used for authentication and rate limiting purposes.
+        example: "mobile-app-v1"
+    responses:
+      401:
+        description: Unauthorized - Missing or invalid client-id
+        body:
+          application/json:
+            example: |
+              {
+                "error": "Unauthorized",
+                "message": "Missing or invalid client-id header",
+                "timestamp": "2024-01-15T10:30:00Z",
+                "correlationId": "abc123def456"
+              }
+
+  CorrelationId:
+    description: Adds correlation-id header support for request tracing
+    headers:
+      correlation-id?:
+        displayName: Correlation ID
+        type: string
+        required: false
+        pattern: ^[a-zA-Z0-9\-_]{8,50}$
+        description: |
+          Optional unique identifier for correlating requests across services.
+          If not provided, the system will generate one automatically.
+        example: "req-20240115-103045-abc123"
+
+  Traceable:
+    description: Adds tracing capabilities to the endpoint
+    headers:
+      x-trace-id?:
+        displayName: Trace ID
+        type: string
+        required: false
+        pattern: ^[a-zA-Z0-9\-_]{16,64}$
+        description: |
+          Optional trace identifier for distributed tracing.
+          Used to track requests across multiple services and systems.
+        example: "trace-20240115103045abc123def456"
+      x-span-id?:
+        displayName: Span ID
+        type: string
+        required: false
+        pattern: ^[a-zA-Z0-9\-_]{16,32}$
+        description: |
+          Optional span identifier for distributed tracing.
+          Used to identify individual operations within a trace.
+        example: "span-abc123def456"

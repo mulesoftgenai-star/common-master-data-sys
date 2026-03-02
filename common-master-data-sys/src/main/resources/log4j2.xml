@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+    
+    <Appenders>
+        <!-- Console Appender -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%-5p %d [%t] [%MDC] %c: %m%n"/>
+        </Console>
+        
+        <!-- File Appender -->
+        <RollingFile name="file" fileName="${sys:mule.home}${sys:file.separator}logs${sys:file.separator}common-master-data-sys.log"
+                     filePattern="${sys:mule.home}${sys:file.separator}logs${sys:file.separator}common-master-data-sys-%i.log">
+            <PatternLayout pattern="%-5p %d [%t] [%MDC] %c: %m%n"/>
+            <SizeBasedTriggeringPolicy size="10 MB"/>
+            <DefaultRolloverStrategy max="10"/>
+        </RollingFile>
+    </Appenders>
+    
+    <Loggers>
+        <!-- Application Logger -->
+        <AsyncLogger name="com.company.api" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="file"/>
+        </AsyncLogger>
+        
+        <!-- HTTP Connector -->
+        <AsyncLogger name="org.mule.service.http" level="WARN"/>
+        <AsyncLogger name="org.mule.extension.http" level="WARN"/>
+        
+        <!-- Anypoint MQ -->
+        <AsyncLogger name="com.mulesoft.mq" level="INFO"/>
+        
+        <!-- Circuit Breaker -->
+        <AsyncLogger name="org.mule.extension.validation" level="INFO"/>
+        
+        <!-- Root Logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="file"/>
+        </Root>
+    </Loggers>
+    
+</Configuration>
